@@ -21,6 +21,7 @@ globalThis.document = Object.assign(element(), {
 const canvas = element();
 const camera = new T.PerspectiveCamera();
 const controls = cameraController(T,camera,canvas);
+assert.ok(camera.position.x>(c.bounds.minX+c.bounds.maxX)/2);
 function drag(surface, dy) {
   for (const [type,y] of [['pointerdown',0],['pointermove',dy],['pointerup',dy]]) {
     surface.dispatchEvent(Object.assign(new Event(type), {pointerId:1, clientX:0, clientY:y}));

@@ -80,5 +80,10 @@ export function buildingSettings(value,count){
 export function exteriorFloors(floors,settings){
  if(!settings)return floors;
  const {first,total}=buildingSettings(settings,floors.length);
- return Array.from({length:total},(_,i)=>{const level=i-first+1;const actual=floors.find(f=>f.level===level);return actual??{...floors[level<0?0:floors.length-1],level,objects:[],edges:[],placeholder:true};});
+ return Array.from({length:total},(_,i)=>{const level=i-first+1;const actual=floors.find(f=>f.level===level);return actual??{...floors[level<0?0:floors.length-1],level,objects:[],placeholder:true};});
+}
+
+// Legacy city projects used a 20 m decorative base. Replace it with six full stories.
+export function displayBuildingSettings(floors,settings,city){
+ return settings??(city?{first:7,total:6+floors.length}:null);
 }

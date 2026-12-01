@@ -1,3 +1,12 @@
+## Preview 8 fix 57
+
+- 右下預設視角；統一樓板飾條背板及未配置樓層全高窗面，固定種子分組捲簾；appVersion 更新。
+
+## Preview 8 fix 55
+
+- 屋頂外側木飾條沿用原有木條尺寸與間距，向上增加至女兒牆壓頂；一般樓層不變。
+- appVersion 更新至 55。
+
 # 架構
 index.htm 僅 DOM 與 ES module 入口；css/main.css 負責介面。js/app.js 組裝 renderer、scene、燈光、控制與效能。js/config.js 集中公尺尺寸與視距。core/engine.js 固定依賴版本並支援本地優先；core/camera.js 管理全景／漫遊、觸控與方向控制。environment/carpet.js GPU shader；environment/ceiling.js InstancedMesh 共用盒體，燈具規則沿用 v4 row%2===0 && (col-row/2)%2===0，風扇與通風口優先。
 
@@ -192,3 +201,7 @@ buildingSettings {first,total} 為專案層級可選欄位；內部 level 保持
 
 ## Preview 8 fix 54
 - 樓層維持 3.2m，室內淨高 2.6m，樓板結構區 0.6m。木飾條位於樓板下方結構區，不遮窗；露出屋頂同樣加上結構區與飾條。appVersion 更新，存檔格式不變。
+
+
+## fix 56
+城市舊專案預設六個未配置下層（不修改存檔），所有外觀樓層統一 3.2 m；屋頂使用完整外圍飾條。

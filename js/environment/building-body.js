@@ -38,7 +38,7 @@ export function buildingFacadeRuns(cells) {
   return runs;
 }
 
-export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns=null) {
+export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns=null,roofTrimHeight=0, floorSeed=0) {
   const top=0,bottom=cityStreetLevel,lobbyTop=-17.08;
   const vertices=[],facades=[],kinds=[],indices=[];
   const runs=customRuns??buildingFacadeRuns(cells);
@@ -61,7 +61,7 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
         const joint=along===0?-leftTurn*out:along===length?rightTurn*out:0;
         const at=along+joint;
         vertices.push(x+tx*at+tz*out,height,z+tz*at-tx*out);
-        facades.push(along,story ? -1.37+height*2.48/story : height,shade);
+        facades.push(along,kind===10 ? height/(story-.60) : story ? -1.37+height*2.48/story : height,shade);
         kinds.push(kind);
       }
       indices.push(i,i+1,i+2,i,i+2,i+3);
@@ -76,11 +76,13 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
     }
     if(story){
       const structure=.60;
-      if(!railsOnly)face(0,[[0,story-structure,0],[length,story-structure,0],[length,0,0],[0,0,0]]);
+      if(!railsOnly)face(10,[[0,story-structure,0],[length,story-structure,0],[length,0,0],[0,0,0]]);
       // Origin is the finished floor: all trim stays below it.
-      const high=-.045, pitch=.061;
+      const high=-.012, pitch=.077;
+      rail(0,length,0,-structure,0,.28,.002,4);
       rail(0,length,-.535,-.585,0,.345,.012,4);
-      for(let slat=0;slat<8;slat++){
+      if(roofTrimHeight>0)rail(0,length,roofTrimHeight,-.535,.18,.28,.008,4);
+      for(let slat=-Math.floor((roofTrimHeight+.012)/pitch);slat<8;slat++){
         const y=high-slat*pitch;
         rail(0,length,y,y-.043,.29,.39,.006,3,5);
       }
@@ -151,7 +153,7 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
   geometry.setIndex(indices);
   const material=new T.ShaderMaterial({
     side:T.DoubleSide,
-    uniforms:{night:{value:Number(night)}},
+    uniforms:{night:{value:Number(night)},floorSeed:{value:floorSeed}},
     vertexShader:`
       attribute vec3 facade;
       attribute float panelKind;
@@ -171,6 +173,7 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
       varying vec3 viewVector;
       varying float kind;
       uniform float night;
+      uniform float floorSeed;
       void main(){
         float panelType=floor(kind+.5);
         vec2 panel=vec2(face.x/(panelType==1.?.71:.84),(face.y+16.25)/2.48);
@@ -191,7 +194,19 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
         color=mix(color,mix(transom,aluminum,.60),(1.-mullion)*level);
         float heightFromStreet=face.y-(${cityStreetLevel}.0);
         color=mix(color,mix(vec3(.61,.64,.64),aluminum,night),cap);
-        if(panelType==3.||panelType==5.){
+        if(panelType==10.){
+          float windowIndex=floor(face.x);
+          float group=floor((windowIndex+mod(floorSeed,3.))/2.);
+          float seed=fract(sin(group*127.1+floorSeed*311.7+face.z*74.7)*43758.5453);
+          float drop=floor(seed*6.)/5.;
+          float blind=step(1.-drop,face.y)*step(.01,drop);
+          float edge=min(fract(face.x),1.-fract(face.x));
+          float frame=1.-smoothstep(.018,.028,edge);
+          frame=max(frame,1.-smoothstep(.009,.018,min(face.y,1.-face.y)));
+          vec3 curtain=mix(vec3(.69,.66,.55),vec3(.19,.20,.19),night);
+          color=mix(glass,curtain,blind);
+          color=mix(color,mix(vec3(.46,.49,.49),vec3(.14,.17,.19),night),frame);
+        }else if(panelType==3.||panelType==5.){
           vec3 warm=mix(vec3(.45,.218,.092),vec3(.134,.069,.028),night);
           vec3 lightWood=mix(vec3(.59,.326,.160),vec3(.226,.116,.052),night);
           float slat=floor((mod(-16.25-face.y,2.48)+.009)/.104);

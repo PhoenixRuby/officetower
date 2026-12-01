@@ -9,3 +9,21 @@ assert.deepEqual(facadeSections([0,0,4,0],[{type:'window',axis:'x',x:2,z:0,lengt
 const model=dynamicBuilding(T,floors,1);assert.equal(model.full.children.length,2);assert.equal(model.cutaway.children.length,1);model.dispose();
 console.log('dynamic building tests passed');
 const m=dynamicBuilding(T,floors,1);for(const group of m.full.children){const facade=group.children.find(o=>o.geometry?.attributes.panelKind);const p=facade.geometry.attributes.position,k=facade.geometry.attributes.panelKind;for(let i=0;i<p.count;i++)if([3,4,5].includes(k.getX(i)))assert.ok(p.getY(i)<=0&&p.getY(i)>=-.60001);const slab=group.children[0];assert.ok(Math.abs(slab.scale.y-.6)<1e-8);assert.ok(Math.abs(facade.position.y-slab.position.y-.3)<1e-8);}m.dispose();
+
+const roofModel=dynamicBuilding(T,floors,1);for(const group of roofModel.full.children){const trim=group.children.at(-1).children.find(o=>o.geometry?.attributes.panelKind);assert.ok(trim);const p=trim.geometry.attributes.position,k=trim.geometry.attributes.panelKind;let min=Infinity,max=-Infinity;for(let i=0;i<p.count;i++)if(k.getX(i)===3){min=Math.min(min,p.getY(i));max=Math.max(max,p.getY(i));}assert.ok(min>=-.6&&max>=1.04&&max<=1.08); }roofModel.dispose();
+// All physical floors, including legacy placeholders, use the same trim datum.
+const {displayBuildingSettings,exteriorFloors,storyHeight}=await import('../js/layout/levels.js');
+const legacy=[{level:0,floorCells:['0,0','1,0'],objects:[],edges:[]}];
+const unified=dynamicBuilding(T,exteriorFloors(legacy,displayBuildingSettings(legacy,null,true)),0);
+const datums=unified.full.children.map(g=>g.children.find(o=>o.geometry?.attributes.panelKind).position.y);
+assert.equal(datums.length,7);for(let i=1;i<datums.length;i++)assert.ok(Math.abs(datums[i]-datums[i-1]-storyHeight)<1e-8);
+const last=unified.full.children.at(-1),roofTrim=last.children.at(-1).children.find(o=>o.geometry?.attributes.panelKind);
+assert.equal(roofTrim.position.y,storyHeight);const rp=roofTrim.geometry.attributes.position,rk=roofTrim.geometry.attributes.panelKind;
+assert.ok(Array.from({length:rp.count},(_,i)=>i).some(i=>rk.getX(i)===3&&rp.getY(i)>1));unified.dispose();
+const windowsModel=dynamicBuilding(T,floors,1);
+const windowFace=windowsModel.full.children[0].children.find(o=>o.geometry?.attributes.panelKind);
+const wp=windowFace.geometry.attributes.position,wk=windowFace.geometry.attributes.panelKind,uv=windowFace.geometry.attributes.facade;
+const ys=[];for(let i=0;i<wp.count;i++)if(wk.getX(i)===10){ys.push(wp.getY(i));assert.ok(uv.getY(i)>=0&&uv.getY(i)<=1.00001);}
+assert.equal(Math.min(...ys),0);assert.ok(Math.abs(Math.max(...ys)-2.6)<1e-6);
+assert.ok(windowFace.material.fragmentShader.includes('floor(seed*6.)/5.'));
+windowsModel.dispose();
