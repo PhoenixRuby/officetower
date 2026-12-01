@@ -1,4 +1,4 @@
-import {exportProject} from '../version.js?v=53';
+import {exportProject} from '../version.js?v=54';
 import {smartAlign} from './smart-align.js?v=47';
 import {projectDialog} from './project-dialog.js?v=49';
 import {basicProject} from './project-template.js';
@@ -6,7 +6,7 @@ import {meetingDoorPose} from './meeting-door.js?v=35';
 import {carpetPosition,anchorCarpet} from './carpet-position.js';
 import {paintSurface,surfaceCell,surfaceEntries,surfaceGrid,surfaceOrigin,surfaceSize,woodFallback} from './floor-surface.js';
 import {normalizeScenery} from "../environment/scenery.js";
-import {buildingSettings,editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=53';
+import {buildingSettings,editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=54';
 import {doorTileColors,doorTileDepth,doorTileRects,doorTileSize} from './door-tiles.js';
 import {zoomPlan} from './plan-viewport.js';
 import {doorDimensions} from './door-dimensions.js';
@@ -16,7 +16,7 @@ import {decorateToolbar} from "./toolbar.js?v=46";
 import {autoCeiling} from "./ceiling-layout.js";
 import {cells} from '../environment/ceiling.js';
 import {isDirectional,ends,joinedEnds,snapEdge,hitEdge,overlap,windowParts,exteriorSide,cutsFloor,flipBoundary,rotateBoundary} from './edges.js';
-import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=53';
+import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=54';
 export async function editor(apply,openSeat,initHomeLogo){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??''}const sceneFloor=$('#scene-floor');
 let activeFloor=0;
 function showFloor(level,arrival){

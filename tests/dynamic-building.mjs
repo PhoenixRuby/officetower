@@ -8,3 +8,4 @@ const p=buildingStories(floors);assert.ok(area(p[0].roof)>0);assert.ok(area(p[1]
 assert.deepEqual(facadeSections([0,0,4,0],[{type:'window',axis:'x',x:2,z:0,length:2}]).map(s=>s.type),['wall','window','wall']);
 const model=dynamicBuilding(T,floors,1);assert.equal(model.full.children.length,2);assert.equal(model.cutaway.children.length,1);model.dispose();
 console.log('dynamic building tests passed');
+const m=dynamicBuilding(T,floors,1);for(const group of m.full.children){const facade=group.children.find(o=>o.geometry?.attributes.panelKind);const p=facade.geometry.attributes.position,k=facade.geometry.attributes.panelKind;for(let i=0;i<p.count;i++)if([3,4,5].includes(k.getX(i)))assert.ok(p.getY(i)<=0&&p.getY(i)>=-.60001);const slab=group.children[0];assert.ok(Math.abs(slab.scale.y-.6)<1e-8);assert.ok(Math.abs(facade.position.y-slab.position.y-.3)<1e-8);}m.dispose();

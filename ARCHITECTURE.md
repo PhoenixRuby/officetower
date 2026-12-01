@@ -189,3 +189,6 @@ fix 50：dynamic-building.js 由 effectiveFootprint 計算各樓層外牆、相�
 
 ## fix 53
 buildingSettings {first,total} 為專案層級可選欄位；內部 level 保持連續且從零起算。exteriorFloors 產生無家具的外觀占位樓層，不寫入實際樓層資料。
+
+## Preview 8 fix 54
+- 樓層維持 3.2m，室內淨高 2.6m，樓板結構區 0.6m。木飾條位於樓板下方結構區，不遮窗；露出屋頂同樣加上結構區與飾條。appVersion 更新，存檔格式不變。

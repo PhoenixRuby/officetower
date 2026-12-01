@@ -38,10 +38,10 @@ export function buildingFacadeRuns(cells) {
   return runs;
 }
 
-export function buildingBody(T,cells,night,story=null,railsOnly=false) {
+export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns=null) {
   const top=0,bottom=cityStreetLevel,lobbyTop=-17.08;
   const vertices=[],facades=[],kinds=[],indices=[];
-  const runs=buildingFacadeRuns(cells);
+  const runs=customRuns??buildingFacadeRuns(cells);
   const startTurn=([x,z,X,Z],tx,tz)=>{
     const previous=runs.find(([,,a,b])=>Math.hypot(a-x,b-z)<1e-6);
     return previous?Math.sign((previous[2]-previous[0])*tz-(previous[3]-previous[1])*tx):0;
@@ -75,12 +75,14 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false) {
       }
     }
     if(story){
-      if(!railsOnly)face(0,[[0,0,0],[length,0,0],[length,-story,0],[0,-story,0]]);
-      const high=-story*.15;
-      rail(0,length,high-.80,high-1.02,0,.345,.026,4);
+      const structure=.60;
+      if(!railsOnly)face(0,[[0,story-structure,0],[length,story-structure,0],[length,0,0],[0,0,0]]);
+      // Origin is the finished floor: all trim stays below it.
+      const high=-.045, pitch=.061;
+      rail(0,length,-.535,-.585,0,.345,.012,4);
       for(let slat=0;slat<8;slat++){
-        const y=high-slat*.104;
-        rail(0,length,y,y-.066,.29,.39,.008,3,5);
+        const y=high-slat*pitch;
+        rail(0,length,y,y-.043,.29,.39,.006,3,5);
       }
       continue;
     }

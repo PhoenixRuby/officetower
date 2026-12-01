@@ -1,5 +1,5 @@
 import {effectiveFootprint,footprintPerimeter} from '../layout/building-footprint.js';
-import {buildingBody,buildingFacadeRuns} from './building-body.js?v=53';
+import {buildingBody,buildingFacadeRuns} from './building-body.js?v=54';
 import {config} from '../config.js';
 import {storyHeight,verticalRect} from '../layout/levels.js';
 
@@ -27,6 +27,7 @@ export function facadeSections(run,edges=[]){
 }
 export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   const root=new T.Group(), full=new T.Group(), cutaway=new T.Group();root.add(full,cutaway);
+  const structure=storyHeight-config.ceiling;
   const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[];
   const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);return m;};
   const infill=mat(0xd3d1c6,0x343e49);
@@ -35,18 +36,17 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   const stories=buildingStories(floors);
   for(const f of stories){
     const y=(f.level-active)*storyHeight, top=y+storyHeight, group=new T.Group(), roofs=new T.Group();
-    for(const [x,z,X,Z] of f.regions)box(group,slab,(x+X)/2,y-.10,(z+Z)/2,X-x,.20,Z-z);
-    const facade=buildingBody(T,f.regions,night,storyHeight,f.level===active);facade.position.y=top;group.add(facade);facades.push(facade);
+    for(const [x,z,X,Z] of f.regions)box(group,slab,(x+X)/2,y-structure/2,(z+Z)/2,X-x,structure,Z-z);
+    const facade=buildingBody(T,f.regions,night,storyHeight,f.level===active);facade.position.y=y;group.add(facade);facades.push(facade);
     if(f.level===active){
       for(const run of f.perimeter)for(const s of facadeSections(run,f.edges??[])){
         const len=s.b-s.a,mid=(s.a+s.b)/2;
         const x=s.horizontal?mid:s.at,z=s.horizontal?s.at:mid;
-        const h=storyHeight-.20-config.ceiling;
-        box(group,infill,x,y+config.ceiling+h/2,z,s.horizontal?len:.12,h,s.horizontal?.12:len);
         if(!s.configured)box(group,infill,x,y+config.ceiling/2,z,s.horizontal?len:.12,config.ceiling,s.horizontal?.12:len);
       }
     }
-    for(const [x,z,X,Z] of f.roof)box(roofs,roof,(x+X)/2,top-.10,(z+Z)/2,X-x,.20,Z-z);
+    for(const [x,z,X,Z] of f.roof)box(roofs,roof,(x+X)/2,top-structure/2,(z+Z)/2,X-x,structure,Z-z);
+    if(f.roof.length){const runs=buildingFacadeRuns(f.roof).filter(([x,z,X,Z])=>f.perimeter.some(([a,b,c,d])=>z===Z?b===d&&Math.abs(z-b)<1e-6&&Math.min(x,X)<Math.max(a,c)&&Math.max(x,X)>Math.min(a,c):a===c&&Math.abs(x-a)<1e-6&&Math.min(z,Z)<Math.max(b,d)&&Math.max(z,Z)>Math.min(b,d)));const trim=buildingBody(T,f.roof,night,storyHeight,true,runs);trim.position.y=top;roofs.add(trim);facades.push(trim);}
     // Parapets only on exposed exterior perimeter, never along an upper-floor wall.
     for(const [x,z,X,Z] of (f.roof.length?buildingFacadeRuns(f.roof):[])){
       const horizontal=z===Z,midX=(x+X)/2,midZ=(z+Z)/2,len=Math.hypot(X-x,Z-z);
