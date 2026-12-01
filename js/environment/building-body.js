@@ -38,7 +38,7 @@ export function buildingFacadeRuns(cells) {
   return runs;
 }
 
-export function buildingBody(T,cells,night) {
+export function buildingBody(T,cells,night,story=null,railsOnly=false) {
   const top=0,bottom=cityStreetLevel,lobbyTop=-17.08;
   const vertices=[],facades=[],kinds=[],indices=[];
   const runs=buildingFacadeRuns(cells);
@@ -61,7 +61,7 @@ export function buildingBody(T,cells,night) {
         const joint=along===0?-leftTurn*out:along===length?rightTurn*out:0;
         const at=along+joint;
         vertices.push(x+tx*at+tz*out,height,z+tz*at-tx*out);
-        facades.push(along,height,shade);
+        facades.push(along,story ? -1.37+height*2.48/story : height,shade);
         kinds.push(kind);
       }
       indices.push(i,i+1,i+2,i,i+2,i+3);
@@ -73,6 +73,16 @@ export function buildingBody(T,cells,night) {
       for(const edge of [a,b]){
         face(edgeKind,[[edge,high,back],[edge,high-bevel,front],[edge,low+bevel,front],[edge,low,back]]);
       }
+    }
+    if(story){
+      if(!railsOnly)face(0,[[0,0,0],[length,0,0],[length,-story,0],[0,-story,0]]);
+      const high=-story*.15;
+      rail(0,length,high-.80,high-1.02,0,.345,.026,4);
+      for(let slat=0;slat<8;slat++){
+        const y=high-slat*.104;
+        rail(0,length,y,y-.066,.29,.39,.008,3,5);
+      }
+      continue;
     }
     const segments=length>=18?
       [[0,.47,0],[.47,.60,2],[.60,.89,0],[.89,.96,1],[.96,1,0]]:

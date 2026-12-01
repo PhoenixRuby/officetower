@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three.module.js';
+import {subtractRegions,buildingStories,facadeSections,dynamicBuilding} from '../js/environment/dynamic-building.js';
+const area=r=>r.reduce((s,[a,b,c,d])=>s+(c-a)*(d-b),0);
+assert.equal(area(subtractRegions([[0,0,4,4]],[[1,1,3,3]])),12);
+const floors=[{level:0,floorCells:['0,0','1,0']},{level:1,floorCells:['1,0','2,0']}];
+const p=buildingStories(floors);assert.ok(area(p[0].roof)>0);assert.ok(area(p[1].overhang)>0);assert.ok(Math.abs(area(p[0].roof)-area(p[1].overhang))<1e-6);
+assert.deepEqual(facadeSections([0,0,4,0],[{type:'window',axis:'x',x:2,z:0,length:2}]).map(s=>s.type),['wall','window','wall']);
+const model=dynamicBuilding(T,floors,1);assert.equal(model.full.children.length,2);assert.equal(model.cutaway.children.length,1);model.dispose();
+console.log('dynamic building tests passed');

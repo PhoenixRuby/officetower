@@ -184,3 +184,5 @@ buildingFacadeRuns 合併同側連續的外周線段，依各段長度分配玻�
 
 ### 程式版本（fix 49）
 `js/version.js` 管理 APP_VERSION、顯示文字及匯出來源版本；`js/layout/version-info.js` 負責首頁共用 Dialog。資料 schemaVersion 獨立管理。index.htm 保留靜態 Title 與版號作為 JS 載入前的備援，發布時同步更新及調整 cache query。
+
+fix 50：dynamic-building.js 由 effectiveFootprint 計算各樓層外牆、相鄰樓層差集屋頂及懸挑範圍；衍生網格不寫入存檔。

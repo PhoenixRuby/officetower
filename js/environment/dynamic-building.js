@@ -1,0 +1,57 @@
+import {effectiveFootprint,footprintPerimeter} from '../layout/building-footprint.js';
+import {buildingBody,buildingFacadeRuns} from './building-body.js?v=52';
+import {storyHeight,verticalRect} from '../layout/levels.js';
+
+// Rectangle difference preserves holes and non-rectangular floor outlines.
+export function subtractRegions(regions,cuts){
+  for(const [x,z,X,Z] of cuts)regions=regions.flatMap(r=>{
+    const [a,b,c,d]=r,l=Math.max(a,x),t=Math.max(b,z),h=Math.min(c,X),v=Math.min(d,Z);
+    if(h-l<1e-7||v-t<1e-7)return [r];
+    return [[a,b,l,d],[h,b,c,d],[l,b,h,t],[l,v,h,d]].filter(q=>q[2]-q[0]>1e-7&&q[3]-q[1]>1e-7);
+  });
+  return regions;
+}
+export function buildingStories(floors){
+  const plans=floors.map(f=>({...f,regions:effectiveFootprint(f)})).sort((a,b)=>a.level-b.level);
+  return plans.map((f,i)=>({...f,roof:subtractRegions(f.regions,plans[i+1]?.regions??[]),
+    overhang:i?subtractRegions(f.regions,plans[i-1].regions):[],perimeter:footprintPerimeter(f.regions)}));
+}
+// Split facade runs at configured wall/window endpoints; only actual perimeter is rendered.
+export function facadeSections(run,edges=[]){
+  const [x,z,X,Z]=run, horizontal=z===Z, at=horizontal?z:x;
+  const lo=Math.min(horizontal?x:z,horizontal?X:Z),hi=Math.max(horizontal?x:z,horizontal?X:Z);
+  const matches=edges.filter(e=>['wall','window','door','panelWall'].includes(e.type)&&e.axis===(horizontal?'x':'z')&&Math.abs((horizontal?e.z:e.x)-at)<.03).map(e=>({e,a:(horizontal?e.x:e.z)-e.length/2,b:(horizontal?e.x:e.z)+e.length/2})).filter(e=>e.b>lo&&e.a<hi);
+  const points=[...new Set([lo,hi,...matches.flatMap(e=>[Math.max(lo,e.a),Math.min(hi,e.b)])])].sort((a,b)=>a-b);
+  return points.slice(1).map((b,i)=>{const a=points[i],edge=matches.find(e=>e.a<=(a+b)/2&&e.b>=(a+b)/2)?.e;return {a,b,at,horizontal,type:edge?.type??'wall',panelWidth:edge?.panelWidth??1};});
+}
+export function dynamicBuilding(T,floors,active,verticals=[],night=false){
+  const root=new T.Group(), full=new T.Group(), cutaway=new T.Group();root.add(full,cutaway);
+  const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[];
+  const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);return m;};
+  const slab=mat(0xb9b9b1,0x303942),roof=mat(0xaaa9a0,0x252e38),parapet=mat(0xd3d1c6,0x343e49),cap=mat(0x999d98,0x404b56),shaft=mat(0xd0cec3,0x303a45);
+  function box(group,m,x,y,z,w,h,d){if(w<1e-7||d<1e-7)return;const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);group.add(mesh);return mesh;}
+  const stories=buildingStories(floors);
+  for(const f of stories){
+    const y=(f.level-active)*storyHeight, top=y+storyHeight, group=new T.Group(), roofs=new T.Group();
+    for(const [x,z,X,Z] of f.regions)box(group,slab,(x+X)/2,y-.10,(z+Z)/2,X-x,.20,Z-z);
+    const facade=buildingBody(T,f.regions,night,storyHeight,f.level===active);facade.position.y=top;group.add(facade);facades.push(facade);
+    for(const [x,z,X,Z] of f.roof)box(roofs,roof,(x+X)/2,top-.10,(z+Z)/2,X-x,.20,Z-z);
+    // Parapets only on exposed exterior perimeter, never along an upper-floor wall.
+    for(const [x,z,X,Z] of (f.roof.length?buildingFacadeRuns(f.roof):[])){
+      const horizontal=z===Z,midX=(x+X)/2,midZ=(z+Z)/2,len=Math.hypot(X-x,Z-z);
+      const upper=stories.find(q=>q.level===f.level+1);
+      const covered=upper?.regions.some(([a,b,c,d])=>midX>=a-1e-6&&midX<=c+1e-6&&midZ>=b-1e-6&&midZ<=d+1e-6);
+      if(covered)continue;
+      box(roofs,parapet,midX,top+.50,midZ,horizontal?len+.18:.18,1,horizontal?.18:len+.18);
+      box(roofs,cap,midX,top+1.035,midZ,horizontal?len+.24:.24,.07,horizontal?.24:len+.24);
+    }
+    if(f===stories.at(-1))for(const v of verticals.filter(v=>v.type==='elevator')){
+      const [a,b,c,d]=verticalRect(v);if(subtractRegions([[a,b,c,d]],f.regions).length)continue;
+      box(roofs,shaft,v.x,top+.85,v.z,v.width,1.7,v.depth);
+      box(roofs,cap,v.x,top+1.77,v.z,v.width+.14,.14,v.depth+.14);
+    }
+    full.add(group);group.add(roofs);
+    if(f.level<active){const copy=group.clone();copy.children.at(-1).visible=false;cutaway.add(copy);}
+  }
+  full.visible=false;return {root,full,cutaway,dispose(){geometry.dispose();materials.forEach(m=>m.dispose());facades.forEach(m=>m.userData.dispose());}};
+}

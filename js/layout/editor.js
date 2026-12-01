@@ -1,4 +1,4 @@
-import {exportProject} from '../version.js?v=49';
+import {exportProject} from '../version.js?v=52';
 import {smartAlign} from './smart-align.js?v=47';
 import {projectDialog} from './project-dialog.js?v=49';
 import {basicProject} from './project-template.js';
