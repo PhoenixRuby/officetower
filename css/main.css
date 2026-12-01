@@ -216,3 +216,9 @@
 .project-record-open span{gap:4px}
 .project-record-open small{font-size:12px}
 .project-record details{flex:0 0 34px}
+/* Home logo: same footprint, independent transparent 3D canvas. */
+#home-logo{position:relative;overflow:hidden;flex:none}
+#home-logo img,#home-logo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#home-logo img[hidden]{display:none}
+#home-logo canvas{touch-action:none;cursor:grab}
+#home-logo canvas.dragging{cursor:grabbing}

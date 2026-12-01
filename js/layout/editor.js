@@ -15,7 +15,7 @@ import {autoCeiling} from "./ceiling-layout.js";
 import {cells} from '../environment/ceiling.js';
 import {isDirectional,ends,joinedEnds,snapEdge,hitEdge,overlap,windowParts,exteriorSide,cutsFloor,flipBoundary,rotateBoundary} from './edges.js';
 import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=35';
-export async function editor(apply,openSeat){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??''}const sceneFloor=$('#scene-floor');
+export async function editor(apply,openSeat,initHomeLogo){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??''}const sceneFloor=$('#scene-floor');
 let activeFloor=0;
 function showFloor(level,arrival){
   const floors=floorsOf(current), floor=floors.find(f=>f.level===level)??floors[0];
@@ -30,9 +30,10 @@ sceneFloor.onchange=()=>showFloor(Number(sceneFloor.value));
 try{await refresh();const last=records.find(r=>r.id===localStorage.getItem('office-layout'));if(last)current=validate(last);}catch(e){msg('本機儲存不可用：'+e.message)}
 if(!current){
  const home=$('#project-home'),status=$('#project-message'),templates=$('#project-templates');home.hidden=false;document.body.classList.add('project-pending');
+ const disposeLogo=initHomeLogo?.();
  await new Promise(resolve=>{
   let busy=false;
-  async function activate(make){if(busy)return;busy=true;try{const d=validate(await make());await save(d);localStorage.setItem('office-layout',d.id);current=d;home.hidden=true;document.body.classList.remove('project-pending');resolve();}catch(e){status.textContent=e.message;busy=false;await projectDialog({title:'無法開啟專案',message:e.message,confirmText:'關閉'});}}
+  async function activate(make){if(busy)return;busy=true;try{const d=validate(await make());await save(d);localStorage.setItem('office-layout',d.id);current=d;disposeLogo?.();home.hidden=true;document.body.classList.remove('project-pending');resolve();}catch(e){status.textContent=e.message;busy=false;await projectDialog({title:'無法開啟專案',message:e.message,confirmText:'關閉'});}}
   $('#project-create').onclick=()=>{templates.hidden=false;};
   $('#project-basic').onclick=()=>activate(()=>basicProject(uid()));
   $('#project-import').onclick=()=>$('#project-file').click();
