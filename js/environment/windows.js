@@ -1,4 +1,4 @@
-import {wallpaper,meeting} from './meeting.js?v=35';
+import {wallpaper,meeting} from './meeting.js?v=63.2.28';
 import {wallCornerFills,wallDepth} from './wall-joins.js';
 import {ends,modelWindowParts,interiorLocalSign} from '../layout/edges.js';
 import {entranceDoor} from './entrance-door.js?v=33';
