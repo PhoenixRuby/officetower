@@ -1,9 +1,11 @@
 // Shared themed modal; null means cancelled, true means confirmed.
-export function projectDialog({title,message='',name='',value,confirmText='確認',danger=false,discard=false}) {
+export function projectDialog({title,message='',name='',value,confirmText='確認',danger=false,discard=false,template=false,fieldLabel="專案名稱"}) {
   const dialog=document.querySelector('#project-dialog');
   const form=dialog.querySelector('form'), field=dialog.querySelector('input');
   dialog.querySelector('h3').textContent=title;
-  dialog.querySelector('.project-dialog-message').textContent=message;
+  const messageEl=dialog.querySelector('.project-dialog-message');messageEl.textContent=message;messageEl.hidden=!message;
+  dialog.querySelector('.project-dialog-template').hidden=!template;
+  dialog.querySelector('.project-dialog-field-label').textContent=fieldLabel;
   const info=dialog.querySelector('.project-dialog-name');info.textContent=name;info.hidden=!name;
   const editing=value!==undefined;field.parentElement.hidden=!editing;field.disabled=!editing;field.required=editing;field.value=value??'';
   const ok=dialog.querySelector('[data-ok]');ok.textContent=confirmText;ok.classList.toggle('danger',danger);

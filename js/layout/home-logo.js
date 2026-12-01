@@ -34,5 +34,6 @@ export function homeLogo(T, host) {
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();dispose();});
     observer=new ResizeObserver(resize);observer.observe(host);
   }catch(e){dispose();console.warn('Home logo preview unavailable',e);}
+  dispose.pause=()=>{pointer=null;stop();renderer?.domElement.classList.remove("dragging");};
   return dispose;
 }

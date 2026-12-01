@@ -222,3 +222,15 @@
 #home-logo img[hidden]{display:none}
 #home-logo canvas{touch-action:none;cursor:grab}
 #home-logo canvas.dragging{cursor:grabbing}
+/* fix 44: creation uses the shared modal, not an inline home button */
+#project-dialog{box-sizing:border-box;width:min(480px,calc(100vw - 24px));max-width:100%;margin:auto}
+#project-dialog input{box-sizing:border-box;min-width:0}
+#project-dialog .project-dialog-template{margin:16px 0}
+#project-dialog .project-dialog-template h4{font-size:14px;margin:0 0 8px;font-weight:600}
+#project-dialog .template-option{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #1685d9;border-radius:10px;background:#edf5fc;box-sizing:border-box}
+#project-dialog .template-option img{display:block;width:104px;height:104px;flex:0 0 104px;object-fit:contain;background:#eae7df;border-radius:8px}
+#project-dialog .template-option div{flex:1;min-width:0;text-align:left}
+#project-dialog .template-option strong{display:flex;justify-content:space-between;gap:6px;color:#1685d9}
+#project-dialog .template-option p{font-size:13px;margin:6px 0;color:#657786}
+#project-dialog .template-option small{font-size:12px;color:#657786}
+@media(max-width:360px){#project-dialog{padding:14px}#project-dialog .template-option img{width:76px;height:76px;flex-basis:76px}}

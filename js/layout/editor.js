@@ -1,4 +1,4 @@
-import {projectDialog} from './project-dialog.js';
+import {projectDialog} from './project-dialog.js?v=44';
 import {basicProject} from './project-template.js';
 import {meetingDoorPose} from './meeting-door.js?v=35';
 import {carpetPosition,anchorCarpet} from './carpet-position.js';
@@ -29,13 +29,12 @@ function showFloor(level,arrival){
 sceneFloor.onchange=()=>showFloor(Number(sceneFloor.value));
 try{await refresh();const last=records.find(r=>r.id===localStorage.getItem('office-layout'));if(last)current=validate(last);}catch(e){msg('本機儲存不可用：'+e.message)}
 if(!current){
- const home=$('#project-home'),status=$('#project-message'),templates=$('#project-templates');home.hidden=false;document.body.classList.add('project-pending');
+ const home=$('#project-home'),status=$('#project-message');home.hidden=false;document.body.classList.add('project-pending');
  const disposeLogo=initHomeLogo?.();
  await new Promise(resolve=>{
   let busy=false;
   async function activate(make){if(busy)return;busy=true;try{const d=validate(await make());await save(d);localStorage.setItem('office-layout',d.id);current=d;disposeLogo?.();home.hidden=true;document.body.classList.remove('project-pending');resolve();}catch(e){status.textContent=e.message;busy=false;await projectDialog({title:'無法開啟專案',message:e.message,confirmText:'關閉'});}}
-  $('#project-create').onclick=()=>{templates.hidden=false;};
-  $('#project-basic').onclick=()=>activate(()=>basicProject(uid()));
+  $('#project-create').onclick=async()=>{if(busy||$('#project-dialog').open)return;disposeLogo?.pause?.();const name=await projectDialog({title:'建立辦公室',value:'新辦公室',fieldLabel:'辦公室名稱',template:true,confirmText:'建立辦公室'});if(name!==null)await activate(()=>({...basicProject(uid()),name}));};
   $('#project-import').onclick=()=>$('#project-file').click();
   $('#project-file').onchange=e=>{const file=e.target.files[0];if(file)activate(async()=>({...JSON.parse(await file.text()),id:uid()}));e.target.value='';};
   const list=$('#project-saved');
