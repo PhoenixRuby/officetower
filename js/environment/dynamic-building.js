@@ -1,5 +1,6 @@
 import {effectiveFootprint,footprintPerimeter} from '../layout/building-footprint.js';
-import {buildingBody,buildingFacadeRuns} from './building-body.js?v=52';
+import {buildingBody,buildingFacadeRuns} from './building-body.js?v=53';
+import {config} from '../config.js';
 import {storyHeight,verticalRect} from '../layout/levels.js';
 
 // Rectangle difference preserves holes and non-rectangular floor outlines.
@@ -22,12 +23,13 @@ export function facadeSections(run,edges=[]){
   const lo=Math.min(horizontal?x:z,horizontal?X:Z),hi=Math.max(horizontal?x:z,horizontal?X:Z);
   const matches=edges.filter(e=>['wall','window','door','panelWall'].includes(e.type)&&e.axis===(horizontal?'x':'z')&&Math.abs((horizontal?e.z:e.x)-at)<.03).map(e=>({e,a:(horizontal?e.x:e.z)-e.length/2,b:(horizontal?e.x:e.z)+e.length/2})).filter(e=>e.b>lo&&e.a<hi);
   const points=[...new Set([lo,hi,...matches.flatMap(e=>[Math.max(lo,e.a),Math.min(hi,e.b)])])].sort((a,b)=>a-b);
-  return points.slice(1).map((b,i)=>{const a=points[i],edge=matches.find(e=>e.a<=(a+b)/2&&e.b>=(a+b)/2)?.e;return {a,b,at,horizontal,type:edge?.type??'wall',panelWidth:edge?.panelWidth??1};});
+  return points.slice(1).map((b,i)=>{const a=points[i],edge=matches.find(e=>e.a<=(a+b)/2&&e.b>=(a+b)/2)?.e;return {a,b,at,horizontal,configured:!!edge,type:edge?.type??'wall',panelWidth:edge?.panelWidth??1};});
 }
 export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   const root=new T.Group(), full=new T.Group(), cutaway=new T.Group();root.add(full,cutaway);
   const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[];
   const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);return m;};
+  const infill=mat(0xd3d1c6,0x343e49);
   const slab=mat(0xb9b9b1,0x303942),roof=mat(0xaaa9a0,0x252e38),parapet=mat(0xd3d1c6,0x343e49),cap=mat(0x999d98,0x404b56),shaft=mat(0xd0cec3,0x303a45);
   function box(group,m,x,y,z,w,h,d){if(w<1e-7||d<1e-7)return;const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);group.add(mesh);return mesh;}
   const stories=buildingStories(floors);
@@ -35,6 +37,15 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
     const y=(f.level-active)*storyHeight, top=y+storyHeight, group=new T.Group(), roofs=new T.Group();
     for(const [x,z,X,Z] of f.regions)box(group,slab,(x+X)/2,y-.10,(z+Z)/2,X-x,.20,Z-z);
     const facade=buildingBody(T,f.regions,night,storyHeight,f.level===active);facade.position.y=top;group.add(facade);facades.push(facade);
+    if(f.level===active){
+      for(const run of f.perimeter)for(const s of facadeSections(run,f.edges??[])){
+        const len=s.b-s.a,mid=(s.a+s.b)/2;
+        const x=s.horizontal?mid:s.at,z=s.horizontal?s.at:mid;
+        const h=storyHeight-.20-config.ceiling;
+        box(group,infill,x,y+config.ceiling+h/2,z,s.horizontal?len:.12,h,s.horizontal?.12:len);
+        if(!s.configured)box(group,infill,x,y+config.ceiling/2,z,s.horizontal?len:.12,config.ceiling,s.horizontal?.12:len);
+      }
+    }
     for(const [x,z,X,Z] of f.roof)box(roofs,roof,(x+X)/2,top-.10,(z+Z)/2,X-x,.20,Z-z);
     // Parapets only on exposed exterior perimeter, never along an upper-floor wall.
     for(const [x,z,X,Z] of (f.roof.length?buildingFacadeRuns(f.roof):[])){

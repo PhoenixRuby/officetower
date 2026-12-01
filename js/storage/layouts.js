@@ -1,4 +1,4 @@
-import {floorLimit,floorsOf,verticalFits,verticalLimit} from '../layout/levels.js';
+import {buildingSettings,floorLimit,floorsOf,verticalFits,verticalLimit} from '../layout/levels.js';
 import {chairSettings} from '../models/chair.js';
 import {monitorSettings} from '../models/seat-monitor.js';
 import {isMonitor} from '../layout/seat-wiring.js';
@@ -33,6 +33,7 @@ export function validate(d){
    return {...floor,level:i+1};
  });
  if(upperFloors.length)ground.upperFloors=upperFloors;
+ if(d.buildingSettings)ground.buildingSettings=buildingSettings(d.buildingSettings,upperFloors.length+1);
  if(d.verticals!==undefined){
    if(!Array.isArray(d.verticals)||d.verticals.length>verticalLimit)throw Error("電梯井或樓梯間資料錯誤");
    const ids=new Set();

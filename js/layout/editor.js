@@ -1,4 +1,4 @@
-import {exportProject} from '../version.js?v=52';
+import {exportProject} from '../version.js?v=53';
 import {smartAlign} from './smart-align.js?v=47';
 import {projectDialog} from './project-dialog.js?v=49';
 import {basicProject} from './project-template.js';
@@ -6,7 +6,7 @@ import {meetingDoorPose} from './meeting-door.js?v=35';
 import {carpetPosition,anchorCarpet} from './carpet-position.js';
 import {paintSurface,surfaceCell,surfaceEntries,surfaceGrid,surfaceOrigin,surfaceSize,woodFallback} from './floor-surface.js';
 import {normalizeScenery} from "../environment/scenery.js";
-import {editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=48';
+import {buildingSettings,editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=53';
 import {doorTileColors,doorTileDepth,doorTileRects,doorTileSize} from './door-tiles.js';
 import {zoomPlan} from './plan-viewport.js';
 import {doorDimensions} from './door-dimensions.js';
@@ -16,16 +16,16 @@ import {decorateToolbar} from "./toolbar.js?v=46";
 import {autoCeiling} from "./ceiling-layout.js";
 import {cells} from '../environment/ceiling.js';
 import {isDirectional,ends,joinedEnds,snapEdge,hitEdge,overlap,windowParts,exteriorSide,cutsFloor,flipBoundary,rotateBoundary} from './edges.js';
-import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=35';
+import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=53';
 export async function editor(apply,openSeat,initHomeLogo){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??''}const sceneFloor=$('#scene-floor');
 let activeFloor=0;
 function showFloor(level,arrival){
   const floors=floorsOf(current), floor=floors.find(f=>f.level===level)??floors[0];
   activeFloor=floor.level;
-  sceneFloor.replaceChildren(...floors.map(f=>new Option(`${f.level+1} 樓`,f.level)));
+  sceneFloor.replaceChildren(...floors.map(f=>new Option(`${f.level+(current.buildingSettings?.first??1)}F`,f.level)));
   sceneFloor.value=activeFloor;
-  $('#scene-level').hidden=floors.length<2;
-  apply(floor.objects,floor.edges,floor,{floors,level:activeFloor,verticals:current.verticals??[],arrival,
+  $('#scene-level').hidden=false;
+  apply(floor.objects,floor.edges,floor,{floors,buildingSettings:current.buildingSettings,level:activeFloor,verticals:current.verticals??[],arrival,
     travel:showFloor});
 }
 sceneFloor.onchange=()=>showFloor(Number(sceneFloor.value));
@@ -202,7 +202,9 @@ function setVerticalTool(type){
 }
 function syncFloorTools(){
   const floor=$('#editor-floor'),count=draft.otherFloors.length+1;
-  if(floor.options.length!==count)floor.replaceChildren(...Array.from({length:count},(_,i)=>new Option(`${i+1} 樓`,i)));
+  const first=draft.buildingSettings?.first??1;
+  floor.replaceChildren(...Array.from({length:count},(_,i)=>new Option(`${i+first}F`,i)));
+  $('#building-first').value=first;$('#building-total').value=draft.buildingSettings?.total??count;
   floor.value=draft.level;
   $('#add-floor').disabled=count>=floorLimit;
   $('#remove-floor').disabled=count===1||draft.level!==count-1;
@@ -222,6 +224,7 @@ function switchDraftFloor(layout,level){
   setVerticalTool('');
   resetPlan();
 }
+$('#building-number-apply').onclick=()=>{try{const value=buildingSettings({first:Number($('#building-first').value),total:Number($('#building-total').value)},draft.otherFloors.length+1);change(()=>{draft.buildingSettings=value;});msg('樓層編號已更新，請套用配置儲存');}catch(e){msg(e.message);}};
 $('#editor-floor').onchange=()=>{
   const layout=packFloors(draft);
   switchDraftFloor(layout,Number($('#editor-floor').value));
@@ -229,6 +232,7 @@ $('#editor-floor').onchange=()=>{
 };
 $('#add-floor').onclick=()=>change(()=>{
   const layout=packFloors(draft), level=draft.otherFloors.length+1;
+  if(layout.buildingSettings){if(layout.buildingSettings.first+level>30)return;layout.buildingSettings.total=Math.max(layout.buildingSettings.total,layout.buildingSettings.first+level);}
   layout.upperFloors??=[];
   layout.upperFloors.push({level,objects:[],edges:[],floorCells:[...grid(draft)],sky:draft.sky,scenery:draft.scenery,
     palette:copy(draft.palette),tilePosition:copy(draft.tilePosition),carpetPosition:copy(draft.carpetPosition),wallColor:draft.wallColor});
