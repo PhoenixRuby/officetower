@@ -54,7 +54,7 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
     const [x,z,X,Z]=run;
     const length=Math.hypot(X-x,Z-z), tx=(X-x)/length,tz=(Z-z)/length;
     const leftTurn=startTurn(run,tx,tz),rightTurn=endTurn(run,tx,tz);
-    const shade=x===X?.89:1;
+    const shade=.78+.22*Math.max(0,tz*.8+tx*.6);
     function face(kind,corners){
       const i=vertices.length/3;
       for(const [along,height,out] of corners){
@@ -203,9 +203,13 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
           float edge=min(fract(face.x),1.-fract(face.x));
           float frame=1.-smoothstep(.018,.028,edge);
           frame=max(frame,1.-smoothstep(.009,.018,min(face.y,1.-face.y)));
-          vec3 curtain=mix(vec3(.69,.66,.55),vec3(.19,.20,.19),night);
-          color=mix(glass,curtain,blind);
-          color=mix(color,mix(vec3(.46,.49,.49),vec3(.14,.17,.19),night),frame);
+          vec3 baseGlass=mix(vec3(.065,.125,.185),vec3(.022,.039,.058),night);
+          baseGlass*=.90+.20*reflection;
+          baseGlass+=mix(vec3(.025,.045,.065),vec3(.025,.035,.065),night)*reflection;
+          vec3 curtain=baseGlass+mix(vec3(.012,.010,.006),vec3(.002,.002,.001),night);
+          color=mix(baseGlass,curtain,blind);
+          // Unconfigured facade windows remain unlit at night.
+          color=mix(color,mix(vec3(.045,.075,.10),vec3(.018,.028,.040),night),frame);
         }else if(panelType==3.||panelType==5.){
           vec3 warm=mix(vec3(.45,.218,.092),vec3(.134,.069,.028),night);
           vec3 lightWood=mix(vec3(.59,.326,.160),vec3(.226,.116,.052),night);

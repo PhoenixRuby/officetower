@@ -1,5 +1,5 @@
 import {effectiveFootprint,footprintPerimeter} from '../layout/building-footprint.js';
-import {buildingBody,buildingFacadeRuns} from './building-body.js?v=57';
+import {buildingBody,buildingFacadeRuns} from './building-body.js?v=63.1';
 import {config} from '../config.js';
 import {storyHeight,verticalRect} from '../layout/levels.js';
 
@@ -30,7 +30,7 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   const structure=storyHeight-config.ceiling;
   const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[];
   const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);return m;};
-  const infill=mat(0xd3d1c6,0x343e49);
+  const infill=new T.MeshBasicMaterial({color:night?0x394c60:0x8296a4});materials.push(infill);
   const slab=mat(0xb9b9b1,0x303942),roof=mat(0xaaa9a0,0x252e38),parapet=mat(0xd3d1c6,0x343e49),cap=mat(0x999d98,0x404b56),shaft=mat(0xd0cec3,0x303a45);
   function box(group,m,x,y,z,w,h,d){if(w<1e-7||d<1e-7)return;const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);group.add(mesh);return mesh;}
   const stories=buildingStories(floors);
@@ -43,6 +43,12 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
         const len=s.b-s.a,mid=(s.a+s.b)/2;
         const x=s.horizontal?mid:s.at,z=s.horizontal?s.at:mid;
         if(!s.configured)box(group,infill,x,y+config.ceiling/2,z,s.horizontal?len:.12,config.ceiling,s.horizontal?.12:len);
+        else if(s.type==='wall'||s.type==='panelWall'){
+          // Exterior-only skin, outside the interior wall; never copied into cutaway.
+          const dx=run[2]-run[0],dz=run[3]-run[1],length=Math.hypot(dx,dz);
+          const offset=.075;
+          box(group,infill,x+dz/length*offset,y+config.ceiling/2,z-dx/length*offset,s.horizontal?len:.012,config.ceiling,s.horizontal?.012:len);
+        }
       }
     }
     for(const [x,z,X,Z] of f.roof)box(roofs,roof,(x+X)/2,top-structure/2,(z+Z)/2,X-x,structure,Z-z);
@@ -63,6 +69,13 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
     }
     full.add(group);group.add(roofs);
     if(f.level<active){const copy=group.clone();copy.children.at(-1).visible=false;cutaway.add(copy);}
+    else if(f.level===active){
+      // The active floor's structural band belongs to both exterior and cutaway.
+      // Do not clone its infill walls or roof into the interior overview.
+      const base=new T.Group();
+      for(const child of group.children){if(child===facade || child.material===slab)base.add(child.clone());}
+      cutaway.add(base);
+    }
   }
   full.visible=false;return {root,full,cutaway,dispose(){geometry.dispose();materials.forEach(m=>m.dispose());facades.forEach(m=>m.userData.dispose());}};
 }

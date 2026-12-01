@@ -1,5 +1,5 @@
-import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=57';
-import {projectDialog} from './project-dialog.js?v=57';
+import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=63.1';
+import {projectDialog} from './project-dialog.js?v=63.1';
 export function initVersionInfo(){
   document.title=versionTitle;
   const button=document.querySelector('#project-version');
@@ -10,7 +10,7 @@ export function initVersionInfo(){
     try{
       let current='',history='';
       try{
-        const response=await fetch(new URL('../../CHANGELOG.md?v=57',import.meta.url));
+        const response=await fetch(new URL('../../CHANGELOG.md?v=63.1',import.meta.url));
         if(!response.ok)throw Error('HTTP '+response.status);
         ({current,history}=splitChangelog(await response.text()));
       }catch{history='目前無法讀取歷史紀錄，請查看專案內的 CHANGELOG.md。';}

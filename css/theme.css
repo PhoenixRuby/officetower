@@ -1,0 +1,36 @@
+/* Shared UI palette. Scene canvases, geometry and lighting are intentionally excluded. */
+:root{--ui-ink:#344b63;--ui-muted:#536b80;--ui-panel:#f8fafc;--ui-surface:#fff;--ui-raised:#edf3f8;--ui-control:#f6f8fb;--ui-border:#ced8e4;--ui-accent:#087cc7;--ui-primary:#086da9;--ui-hover:#e1effa;--ui-selected:#d9edfc;--ui-warning:#92551d;--ui-danger:#a83b3b;--ui-success:#17634c;--ui-hud:#17334b;--ui-shadow:#ffffff99;--ui-hud-fade:#edf5faab;--ui-ball:radial-gradient(circle at 34% 28%,#f1f8ff,#a9bed6,#536880);--ui-home:#eae7df;--ui-floor:#294b65}
+body.night-theme{color-scheme:dark;--ui-ink:#e2edf7;--ui-muted:#b5c7d8;--ui-panel:#182b3c;--ui-surface:#1d3143;--ui-raised:#233748;--ui-control:#263d50;--ui-border:#40576b;--ui-accent:#65c7ff;--ui-primary:#176cb2;--ui-hover:#34556e;--ui-selected:#245b88;--ui-warning:#ffd08a;--ui-danger:#ff9d9d;--ui-success:#83dfb6;--ui-hud:#edf6ff;--ui-shadow:#061426;--ui-hud-fade:#081a32b0;--ui-ball:radial-gradient(circle at 34% 28%,#a7d4f2,#456b91,#142a43);--ui-home:#101e30;--ui-floor:#c3e1ff}
+body{color:var(--ui-ink);accent-color:var(--ui-accent)}
+body :is(#editor,#seat-panel){--editor-ink:var(--ui-ink);--editor-border:var(--ui-border);--editor-muted:var(--ui-muted);--editor-accent:var(--ui-primary);--seat-ink:var(--ui-ink);--seat-border:var(--ui-border);--seat-accent:var(--ui-primary)}
+body :is(#editor,#seat-panel,#view-options,#project-dialog){background:var(--ui-panel)!important;color:var(--ui-ink)!important;border-color:var(--ui-border)!important}
+body :is(#editor .editor-header,.editor-sidebar,.editor-footer,.editor-workbar,.editor-status,#seat-panel .seat-header,.seat-sidebar,#seat-panel .seat-footer,.wiring-workspace section){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-border)}
+body :is(.editor-workspace,.seat-preview-bar,#seat-panel [data-seat-wiring] details,.wiring-strip,#project-dialog .project-dialog-name,#project-dialog .version-history pre){background:var(--ui-raised);color:var(--ui-ink);border-color:var(--ui-border)}
+body :is(#editor,#seat-panel,#view-options,#project-dialog,#project-home,.pad) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=color]),.filebutton){background-color:var(--ui-control);color:var(--ui-ink);border-color:var(--ui-border)}
+body :is(#editor,#seat-panel,#view-options,#project-dialog,#project-home,.pad) button:not(:disabled):hover{background-color:var(--ui-hover);border-color:var(--ui-accent)}
+body :is(#editor,#seat-panel,#view-options) button[aria-pressed=true]{background:var(--ui-selected);color:var(--ui-accent);border-color:var(--ui-accent)}
+body :is(#editor #apply-layout,#seat-panel [data-seat-apply],#view-options #save-options,#project-dialog [data-ok],#seat-panel .wiring-actions button[data-wire-connect]:enabled){background:var(--ui-primary);color:white;border-color:var(--ui-primary)}
+body #project-dialog [data-ok].danger{background:#b83d3d;color:white;border-color:#b83d3d}
+body :is(#editor,#seat-panel,#view-options,#project-dialog,#project-home) button:disabled{opacity:.48;cursor:default}
+body :is(button,input,select,summary):focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+body :is(.seat-header strong,.wiring-legend,.editor-status,.editor-field,.editor-section small,#project-count,.project-subtitle,.project-record-open small,#project-dialog .template-option p,#project-dialog .template-option small,#project-dialog .version-history){color:var(--ui-muted)}
+body :is(#editor-msg,.seat-feedback){color:var(--ui-warning)}body #project-message{color:var(--ui-danger)}body #seat-panel [data-wire-status]{color:var(--ui-success)}
+body :is(.view-options-tools,#project-dialog header,#project-dialog footer,#project-existing){border-color:var(--ui-border)}
+body #project-home{background:var(--ui-home)}body :is(.project-card,.project-card h1){color:var(--ui-ink)}body :is(.project-record,.project-menu){background:var(--ui-surface);border-color:var(--ui-border)}body .project-record:hover{background:var(--ui-hover);border-color:var(--ui-accent)}body #project-dialog .template-option{background:var(--ui-raised);border-color:var(--ui-accent)}body :is(#project-dialog .template-option strong,.project-actions svg){color:var(--ui-accent)}body .project-menu button:last-child{color:var(--ui-danger)}
+body .tools{color:var(--ui-hud)}body .tools::before{background:linear-gradient(var(--ui-hud-fade),transparent)}body .tools .scene-tool-group button{text-shadow:0 1px 3px var(--ui-shadow)}body .tools .scene-tool-group button[aria-pressed=true]{color:var(--ui-accent)}
+body #scene-level{color:var(--ui-floor);filter:drop-shadow(0 0 2px var(--ui-shadow))}body #floor-nav button{color:inherit;text-shadow:0 0 3px var(--ui-shadow)}body #floor-nav button[data-configured=false]:not([aria-pressed=true]){opacity:.65;border-left-style:dashed;border-right-style:dashed}body #floor-nav button[aria-pressed=true]{background:var(--ui-primary);color:white}body #floor-nav button:hover{box-shadow:inset 0 0 0 2px var(--ui-accent)}
+body .pad #ball{background:var(--ui-ball);color:var(--ui-ink)}body :is(#status,#metrics){background:var(--ui-panel)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-border)}
+@media(max-width:700px){body .tools{padding-right:0;row-gap:4px}body #scene-level{top:var(--hud-bottom,155px);max-height:45svh}}
+
+body.night-theme #editor #plan{background:#111e2a}
+
+/* Scene HUD: quiet hover, distinct selection, no layout shift. */
+:root{--hud-hover:rgba(40,105,145,.13);--hud-press:rgba(40,105,145,.22)}
+body.night-theme{--hud-hover:rgba(115,180,220,.14);--hud-press:rgba(115,180,220,.23)}
+body .tools .scene-tool-group button,body .tools .scene-tool-group #day-night{background:transparent;border-radius:9px;box-shadow:none;transition:background-color 150ms ease,color 150ms ease}
+body .tools .scene-tool-group button[aria-pressed=true]{background:transparent;color:var(--ui-accent);box-shadow:none}
+@media(hover:hover){body .tools .scene-tool-group button:not(:disabled):hover,body .tools .scene-tool-group #day-night:not(:disabled):hover{background:var(--hud-hover)}}
+body .tools .scene-tool-group button:not(:disabled):active,body .tools .scene-tool-group #day-night:not(:disabled):active{background:var(--hud-press)}
+body .tools .scene-tool-group button[aria-pressed=true]:not(#day-night)::after{left:25%;right:25%;bottom:2px;border-radius:2px;box-shadow:none}
+body .tools .scene-tool-group button:disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){body .tools .scene-tool-group button{transition:none}}

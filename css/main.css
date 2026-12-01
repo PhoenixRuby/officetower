@@ -243,3 +243,51 @@
 #project-dialog .version-history{margin:12px 0;color:#344b63}
 #project-dialog .version-history summary{cursor:pointer;font-weight:600;padding:8px 0}
 #project-dialog .version-history pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font:inherit;font-size:12px;line-height:1.6;background:#e7edf1;padding:10px;border-radius:7px}
+#scene-level{position:absolute;right:20px;top:86px;z-index:2;color:#e7f3ff;filter:drop-shadow(0 1px 2px #26394a80)}#scene-level[hidden],#scene-floor[hidden]{display:none!important}#floor-nav{border-top:3px double currentColor;border-bottom:2px solid currentColor;display:flex;flex-direction:column}#floor-nav button{width:64px;height:26px;border:1px solid currentColor;border-top:0;border-radius:0;background:transparent;color:inherit;font-size:13px;font-weight:600}#floor-nav button:hover,#floor-nav button[aria-pressed=true]{background:#1685df55;color:#eaf8ff;box-shadow:inset 0 0 0 2px #37baff,0 0 8px #1685df80}.night-theme{color-scheme:dark;color:#d7e5f1}.night-theme dialog,.night-theme #editor,.night-theme .scene-tool-group,.night-theme #status,.night-theme #metrics{background:#182b3c!important;color:#d7e5f1!important;border-color:#40576b!important}.night-theme button,.night-theme input,.night-theme select,.night-theme .tools .scene-tool-group button{color:#d7e5f1;background-color:#23394b;border-color:#40576b}.night-theme .tools .scene-tool-group button:hover{background:#34556e}.night-theme .tools .scene-tool-group button[aria-pressed=true]{background:#245b88;color:white}.night-theme #floor-nav button{background:transparent}.night-theme #floor-nav button[aria-pressed=true]{background:#1685df55}#sky-icon{font-size:21px;line-height:24px;color:#dba92e}.night-theme #sky-icon{color:#8bc6ff}@media(max-width:600px){#scene-level{top:12px;right:10px}#floor-nav button{width:44px;height:20px;font-size:11px}}
+/* fix 62: scene HUD and consistent night controls */
+.tools{left:12px;right:12px;width:auto;max-width:none;justify-content:flex-start;gap:10px;flex-wrap:wrap;color:#304b60}
+.tools .scene-tool-group,.night-theme .tools .scene-tool-group{background:transparent!important;border:0!important;box-shadow:none;padding:0;gap:3px;border-radius:0}
+.tools .scene-tool-group:nth-child(2){margin-left:auto;order:3}
+.tools .scene-tool-group button,.night-theme .tools .scene-tool-group button{background:transparent;border:0;border-radius:4px;color:inherit;min-width:56px;height:48px;box-shadow:none;position:relative;text-shadow:0 1px 3px #ffffff70}
+.tools .scene-tool-group button:hover,.night-theme .tools .scene-tool-group button:hover{background:#1685df20}
+.tools .scene-tool-group button[aria-pressed=true],.night-theme .tools .scene-tool-group button[aria-pressed=true]{background:transparent;color:#087cc7;box-shadow:inset 0 -2px currentColor}
+.night-theme .tools{color:#edf6ff}.night-theme .tools .scene-tool-group button{text-shadow:0 1px 4px #081729}.night-theme .tools .scene-tool-group button[aria-pressed=true]{color:#65c7ff}
+.night-theme #editor{--editor-ink:#e2edf7;--editor-border:#40576b;--editor-muted:#b5c7d8;--editor-accent:#82d1ff}
+.night-theme #editor .editor-header,.night-theme .editor-sidebar,.night-theme .editor-footer,.night-theme .editor-workbar,.night-theme .editor-status{background:#182b3c;color:var(--editor-ink)}
+.night-theme .editor-workspace{background:#233748}
+.night-theme #editor button,.night-theme #editor select,.night-theme #editor input,.night-theme #view-options button,.night-theme #project-dialog button,.night-theme #project-dialog input{background-color:#263d50;color:#e2edf7;border-color:#40576b}
+.night-theme #editor button[aria-pressed=true],.night-theme #view-options button[aria-pressed=true]{background:#245b88;color:#eaf6ff;border-color:#589bd0}
+.night-theme #editor #apply-layout,.night-theme #view-options #save-options{background:#176cb2;color:white;border-color:#3996db}
+.night-theme #project-dialog .version-history,.night-theme #project-dialog .template-option p,.night-theme #project-dialog .template-option small{color:#c1d4e5}
+.night-theme #project-dialog .version-history pre,.night-theme #project-dialog .template-option{background:#23394b;color:#e2edf7}
+.night-theme #editor button:disabled,.night-theme dialog button:disabled{opacity:.45}
+@media(max-width:700px){.tools{gap:3px;left:6px;right:6px}.tools .scene-tool-group:nth-child(2){margin-left:0}.tools .scene-tool-group button,.night-theme .tools .scene-tool-group button{min-width:40px;height:40px;padding:2px 4px}.tools .scene-tool-group{gap:0}#scene-level{top:100px}}
+/* HUD contrast without individual cards */
+.tools{isolation:isolate;color:#17334b}.tools::before{content:'';position:absolute;inset:-12px -12px -18px;z-index:-1;pointer-events:none;background:linear-gradient(#f0f7f9dc, #e7f0f54a 75%,transparent)}
+.night-theme .tools::before{background:linear-gradient(#081a32dc,#081a324a 75%,transparent)}
+.tools .scene-tool-group button{color:inherit;text-shadow:0 0 3px #fff,0 1px 2px #fff;font-weight:600}.night-theme .tools .scene-tool-group button{text-shadow:0 1px 3px #061426,0 0 5px #061426}
+#scene-level{color:#294b65;filter:drop-shadow(0 0 2px #fff);max-height:65vh;overflow:auto;padding:5px 4px} .night-theme #scene-level{color:#c3e1ff;filter:drop-shadow(0 0 3px #061426)}
+#floor-nav button{height:30px;width:76px;text-shadow:0 0 3px #fff;background:transparent} .night-theme #floor-nav button{text-shadow:0 0 3px #061426} #floor-nav button[aria-pressed=true]{color:#fff;background:#087acccc;text-shadow:0 1px 2px #164a7a}
+@media(max-width:700px){#scene-level{top:115px}#floor-nav button{width:48px;height:22px}}
+
+/* fix 62.2: flat HUD indicator, readable typography and independent day/night switch */
+.tools{gap:18px;top:12px}.tools::before{background:linear-gradient(#edf5faab,transparent)}
+.night-theme .tools::before{background:linear-gradient(#081a32b0,transparent)}
+.tools .scene-tool-group,.night-theme .tools .scene-tool-group{gap:10px}
+.tools .scene-tool-group button,.night-theme .tools .scene-tool-group button{min-width:76px;height:70px;padding:5px 8px 10px;font-size:14px;gap:6px;border-radius:0;text-shadow:0 1px 3px #ffffff99;box-shadow:none}
+.tools .scene-tool-group svg{width:29px;height:29px}
+.night-theme .tools .scene-tool-group button{text-shadow:0 1px 4px #061426}
+.tools .scene-tool-group button[aria-pressed=true],.night-theme .tools .scene-tool-group button[aria-pressed=true]{box-shadow:none}
+.tools .scene-tool-group button[aria-pressed=true]:not(#day-night)::after{content:'';position:absolute;bottom:0;left:6px;right:6px;height:2px;background:currentColor;border-radius:0;pointer-events:none}
+.night-theme .tools .scene-tool-group button[aria-pressed=true]:not(#day-night)::after{box-shadow:0 0 7px #32baff}
+.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{display:flex;align-items:center;justify-content:center;align-self:center;gap:12px;min-width:112px;height:42px;padding:4px 12px;border:1px solid #4786b0;border-radius:24px;background:#ffffff20;box-shadow:none}
+.night-theme .tools .scene-tool-group #day-night{border-color:#65c7ff;background:#102b4c55;box-shadow:0 0 8px #1685df66;color:#65c7ff}
+#sky-icon{font-size:28px;line-height:1}
+#scene-level{top:104px}
+@media(max-width:1100px){.tools{gap:8px}.tools .scene-tool-group,.night-theme .tools .scene-tool-group{gap:3px}.tools .scene-tool-group button,.night-theme .tools .scene-tool-group button{min-width:52px;height:56px;font-size:12px;padding:3px 4px 8px}.tools .scene-tool-group svg{width:24px;height:24px}.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{min-width:82px;height:34px;gap:5px}#sky-icon{font-size:22px}}
+@media(max-width:700px){.tools{gap:3px}.tools .scene-tool-group button,.night-theme .tools .scene-tool-group button{min-width:40px;height:44px;font-size:10px;gap:2px}.tools .scene-tool-group svg{width:20px;height:20px}#scene-level{top:155px}}
+
+/* fix 62.3: day/night uses the same grid as all HUD controls */
+.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{display:grid;justify-items:center;align-content:center;align-self:stretch;gap:6px;min-width:76px;height:70px;padding:5px 8px 10px;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit}
+@media(max-width:1100px){.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{min-width:52px;height:56px;padding:3px 4px 8px;gap:6px}}
+@media(max-width:700px){.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{min-width:40px;height:44px;gap:2px}}

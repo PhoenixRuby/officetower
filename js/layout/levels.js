@@ -83,7 +83,7 @@ export function exteriorFloors(floors,settings){
  return Array.from({length:total},(_,i)=>{const level=i-first+1;const actual=floors.find(f=>f.level===level);return actual??{...floors[level<0?0:floors.length-1],level,objects:[],placeholder:true};});
 }
 
-// Legacy city projects used a 20 m decorative base. Replace it with six full stories.
+// Missing settings mean the configured floors start at 1F, without extra stories.
 export function displayBuildingSettings(floors,settings,city){
- return settings??(city?{first:7,total:6+floors.length}:null);
+ return settings??{first:1,total:floors.length};
 }

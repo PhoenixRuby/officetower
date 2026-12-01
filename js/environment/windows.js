@@ -3,7 +3,7 @@ import {wallCornerFills,wallDepth} from './wall-joins.js';
 import {ends,modelWindowParts,interiorLocalSign} from '../layout/edges.js';
 import {entranceDoor} from './entrance-door.js?v=33';
 import {config as c} from '../config.js';
-export function boundaries(T,edges,wallColor="#eee9df",palette={},changed=()=>{}){const root=new T.Group(), obstacles=[], doors=[];const mat=(color,extra={})=>new T.MeshStandardMaterial({color,...extra});const frame=mat(0xa5aaad),blind=mat(palette.blind||0x747a7c),glass=mat(0xe4e9e9,{transparent:true,opacity:.12,roughness:.15,depthWrite:false});const wallPalette=new Map(), papers=new Map(); const paper=color=>{if(!papers.has(color))papers.set(color,wallpaper(T,color));return papers.get(color)};
+export function boundaries(T,edges,wallColor="#eee9df",palette={},changed=()=>{}){const root=new T.Group(), obstacles=[], doors=[];const mat=(color,extra={})=>new T.MeshStandardMaterial({color,...extra});const frame=mat(0xa5aaad),blind=mat(palette.blind||0x747a7c),glass=mat(0xe4e9e9,{transparent:true,opacity:.12,roughness:.15,metalness:.6,envMapIntensity:1.2,depthWrite:false});const wallPalette=new Map(), papers=new Map(); const paper=color=>{if(!papers.has(color))papers.set(color,wallpaper(T,color));return papers.get(color)};
 function wallFaces(color,axis='x'){
   const key=color+':'+axis;
   if(!wallPalette.has(key)){
