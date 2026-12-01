@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Office 3D v5 · Preview 8</title><link rel="stylesheet" href="css/main.css?v=36"><body class="initializing"><main id="app"><div id="viewport"></div><nav class="tools" aria-label="3D 場景工具"><div class="scene-tool-group" role="group" aria-label="視角"><button id="overview" title="全景" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>全景</span></button><button id="walk" title="第一人稱" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>第一人稱</span></button><button id="third" title="第三人稱" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 7 16-7-3-7 3z"/></svg><span>第三人稱</span></button><button id="demo" title="巡覽" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 6 4-6 4zM5 8a8 8 0 1 1 1 10M5 3v5h5"/></svg><span>巡覽</span></button></div><div class="scene-tool-group" role="group" aria-label="配置與檢視"><button id="layout-open" title="配置器"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 11h16M11 4v7"/></svg><span>配置器</span></button><button id="screenshot" type="button" title="拍照"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>拍照</span></button><button id="view-settings" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg><span>設定</span></button></div><label class="scene-level" id="scene-level" hidden><span>樓層</span><select id="scene-floor" aria-label="目前樓層"></select></label></nav><div class="pad"><button data-dir="up">↑</button><button data-dir="left">←</button><button id="ball" title="拖曳旋轉視角">◎</button><button data-dir="right">→</button><button data-dir="down">↓</button></div><aside id="ime-hint" hidden>WASD 無效？請按 Win + Space 切換英文鍵盤。<button id="ime-dismiss">×</button></aside><div id="crosshair" hidden>+</div><output id="metrics" hidden></output><p id="status">載入 3D 引擎…</p><section id="standby" hidden><div><span>◉</span><h2>鏡頭待機中</h2><small>CAMERA STANDBY</small><p>按 ESC 或點擊此處繼續</p><button id="resume-walk">第一人稱</button><button id="resume-third">第三人稱</button><button id="resume-overview">全景</button></div></section><dialog id="view-options" aria-labelledby="view-options-title"><header class="view-options-header"><h3 id="view-options-title">視角設定</h3><button id="close-options" type="button" aria-label="關閉視角設定">×</button></header><label>人物身高 <output id="height-value"></output><input id="height-setting" type="range" min="100" max="210" step="1"></label><label>滑鼠靈敏度 <output id="sensitivity-value"></output><input id="sensitivity" type="range" min="1" max="100" step="any"></label><label>走路起伏 <output id="bob-value"></output><input id="bob-setting" type="range" min="0" max="100"></label><label>漫遊可視距離 <output id="distance-value"></output><input id="distance-setting" type="range" min="5" max="30" step="1"></label><div class="layoutbar">漫遊地板邊界 <div class="segmented" id="floor-style"><button data-floor-style="fade">無邊界</button><button data-floor-style="hard">有邊界</button></div></div><div class="view-options-tools" role="group" aria-label="視角工具"><button id="reset" title="重設"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg><span>重設</span></button><button id="stats" title="效能" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 6v-3"/></svg><span>效能</span></button></div><footer class="view-options-footer"><button id="cancel-options" type="button">取消</button><button id="save-options" type="button">儲存</button></footer></dialog><dialog id="editor" aria-labelledby="editor-title">
+  <header class="editor-header">
+    <h2 id="editor-title">辦公室配置器</h2>
+    <div class="segmented" id="edit-layer"><button data-layer="map">擴樓地板</button><button data-layer="floor" aria-pressed="true">平面配置</button><button data-layer="surface" aria-pressed="false">地磚配置</button><button data-layer="ceiling" aria-pressed="false">天花板配置</button><button data-layer="carpet" aria-pressed="false">地毯配置</button></div>
+    <button aria-label="關閉配置器" id="cancel-layout">×</button>
+  </header>
+  <div class="editor-body">
+    <aside class="editor-sidebar" aria-label="配置工具">
+      <section class="editor-section">
+        <h3>配置</h3>
+        <label class="editor-field"><span>已存配置</span><select id="layouts"></select></label>
+        <label class="editor-field"><span>配置名稱</span><input id="layout-name" placeholder="配置名稱"></label>
+        <div class="layoutbar editor-actions"><button id="new-layout">新增配置</button><button id="remove-layout">刪除配置</button></div>
+      </section>
+      <section class="editor-section">
+        <h3>樓層</h3>
+        <label class="editor-field"><span>編輯樓層</span><select id="editor-floor"></select></label>
+        <div class="layoutbar editor-actions"><button id="add-floor">往上加一層</button><button id="remove-floor">刪除頂層</button></div>
+      </section>
+      <section class="editor-section" id="vertical-tools">
+        <h3>電梯與樓梯</h3>
+        <div class="layoutbar editor-actions"><button id="add-elevator" aria-pressed="false">拉出電梯井</button><button id="add-stairs" aria-pressed="false">拉出樓梯間</button></div>
+        <small>在平面圖拖曳出範圍。選取後拖控制點可改大小。</small>
+        <div id="vertical-selection" class="layoutbar" hidden><output id="vertical-size"></output><button id="remove-vertical">移除模組</button></div>
+      </section>
+      <section class="editor-section floor-only">
+        <h3>加入家具與設備</h3>
+        <div class="layoutbar editor-tools"><button id="add-left">＋左側桌</button><button id="add-right">＋右側桌</button><button id="add-copier">＋影印機</button><button id="add-shredder">＋碎紙機</button><button id="add-paperCarton">＋紙箱</button></div>
+      </section>
+      <section class="editor-section floor-only">
+        <h3>牆壁、窗戶與大門</h3>
+        <div id="boundary-tool" class="segmented" role="group" aria-label="邊界工具"><button data-tool="none" aria-pressed="true">選取</button><button data-tool="window" aria-pressed="false">落地窗</button><button data-tool="door" aria-pressed="false">大門</button><button data-tool="wall" aria-pressed="false">牆壁</button><button data-tool="panelWall">拼接牆</button><button data-tool="meetingGlass">霧面玻璃</button><button data-tool="meetingDoor">會議室門</button><button data-tool="pillar" aria-pressed="false">柱子</button></div>
+        <label class="editor-field"><span>放置方向</span><select id="boundary-axis"><option value="x">橫向</option><option value="z">縱向</option></select></label>
+        <div class="layoutbar editor-properties">
+          <label id="boundary-side-label" hidden>地板側 <select id="boundary-side"><option value="both">兩側有地板</option><option value="negative">負方向無地板</option><option value="positive">正方向無地板</option></select></label><label id="window-floor-label" hidden>窗外地板 <select id="window-floor"><option value="none">無地板（室外邊界）</option><option value="keep">保留室內地板</option></select></label><span id="window-split-label" hidden>分片起始端 <span id="window-split" class="segmented" role="group" aria-label="分片起始端"><button type="button" data-split="min">左端</button><button type="button" data-split="max">右端</button><button type="button" data-split="center">置中</button></span></span><button id="flip-boundary" hidden>內外翻轉</button><label id="door-tile-depth-label" hidden>門外地磚深度（m） <input type="number" id="door-tile-depth" min="0" max="20" step="0.1"></label><span id="meeting-options" hidden><label>門軸<select id="meeting-hinge"><option value="left">左開</option><option value="right">右開</option></select></label><label>開門<select id="meeting-swing"><option value="in">內開</option><option value="out">外開</option></select></label><label>走道側<select id="meeting-roomFace"><option value="normal">預設側</option><option value="reverse">反向側</option></select></label><label>卡機<select id="meeting-reader"><option value="left">左</option><option value="right">右</option><option value="none">無</option></select></label></span><label id="meeting-fans-label" hidden>排氣扇<select id="meeting-fans"><option>0</option><option>1</option><option>2</option></select></label><label id="panel-width-label" hidden>分片間距（cm）<input id="panel-width" type="number" min="10" max="500" step="1" value="100"></label><span id="pillar-size" hidden><label>長 cm <input id="pillar-length" type="number" min="20" max="500" step="5" value="80"></label><label>寬 cm <input id="pillar-width" type="number" min="20" max="500" step="5" value="80"></label></span>
+        </div>
+        <small>拖曳端點調整長度。按住 Alt 可暫停吸附。</small>
+      </section>
+      <div class="layoutbar editor-section" id="ceiling-tools" hidden><h3>天花板工具</h3><div class="segmented"><button data-kind="lamp" aria-pressed="true">▣ 平板燈</button><button data-kind="fan">◉ 風扇</button><button data-kind="vent">▤ 方形出風口</button><button data-kind="roundVent">◎ 圓形出風口</button><button data-kind="smoke">◉ 偵煙器</button><button data-kind="emergency">○ 緊急照明</button><button data-kind="tile">□ 空白板</button></div><label>出風口 <select id="vent-style"><option value="mixed">混合</option><option value="vent">方形</option><option value="roundVent">圓形</option></select></label><label><input type="checkbox" id="auto-smoke" checked>偵煙器</label><label><input type="checkbox" id="auto-emergency" checked>緊急照明</label><button id="ceiling-auto">自動重新配置</button><button id="ceiling-clear">全部清空</button><button id="ceiling-reset">恢復預設</button><label>浮水印 <input id="watermark" type="range" min="0" max="60" value="25"></label></div>
+      <section class="editor-section" id="surface-tools" hidden>
+        <h3>地磚配置</h3><div class="segmented"><button id="tile-paint" aria-pressed="true">鋪設區域</button><button id="tile-shift" aria-pressed="false">移動接縫</button></div>
+        <label class="editor-field"><span>材質</span><select id="surface-material"><option value="1">地磚 A</option><option value="2">地磚 B</option><option value="3">實木</option><option value="0">還原底面</option></select></label>
+        <label class="editor-field"><span>填色形狀</span><select id="surface-shape"><option value="full">整格</option>
+          <optgroup label="水平／垂直半格"><option value="top">上半格</option><option value="bottom">下半格</option><option value="left">左半格</option><option value="right">右半格</option></optgroup>
+          <optgroup label="四分之一格"><option value="quarter">直接選小方格</option><option value="quarterNW">左上小方格</option><option value="quarterNE">右上小方格</option><option value="quarterSW">左下小方格</option><option value="quarterSE">右下小方格</option></optgroup>
+          <optgroup label="對角半格"><option value="nw">◤ 左上三角</option><option value="se">◢ 右下三角</option><option value="ne">◥ 右上三角</option><option value="sw">◣ 左下三角</option></optgroup></select></label>
+        <small>每格 25 公分，四分之一格為 12.5 公分。點選單格或拖曳框選區域。</small>
+      </section>
+      <section class="editor-section" id="pattern-tools" hidden><h3>拼接定位</h3><small>拖曳地面或使用方向鍵，即時移動接縫。</small><div class="pattern-anchor"><button data-anchor="top-left" title="左上">↖</button><button data-anchor="top" title="上">↑</button><button data-anchor="top-right" title="右上">↗</button><button data-anchor="left" title="左">←</button><button data-anchor="center" title="中心">⊙</button><button data-anchor="right" title="右">→</button><button data-anchor="bottom-left" title="左下">↙</button><button data-anchor="bottom" title="下">↓</button><button data-anchor="bottom-right" title="右下">↘</button></div><div class="pattern-anchor"><button data-nudge="up" title="微調上">↑</button><button data-nudge="left" title="微調左">←</button><button data-nudge="down" title="微調下">↓</button><button data-nudge="right" title="微調右">→</button></div><output id="pattern-offset"></output></section><details class="editor-section editor-appearance">
+        <summary>配色與背景</summary>
+        <div class="layoutbar editor-colors"><label>牆壁 <input type="color" id="wall-color" value="#eee9df"></label><label>柱子 <input type="color" id="pillar-color" value="#eee9df"></label><label>窗簾 <input type="color" id="blind-color" value="#747a7c"></label><label>地毯 A <input type="color" id="carpet-a" value="#505153"></label><label>地毯 B <input type="color" id="carpet-b" value="#626365"></label><label>地磚 A <input type="color" id="tile-a" value="#c6baa3"></label><label>地磚 B <input type="color" id="tile-b" value="#928675"></label><label>實木 <input type="color" id="wood-color" value="#9b714b"></label><label>景色 <select id="scenery"><option value="city">城市</option><option value="mountains">山景</option></select></label><label>光線 <select id="sky"><option value="day">白天</option><option value="night">夜景</option></select></label></div>
+      </details>
+      <details class="editor-section">
+        <summary>重置配置</summary>
+        <div class="layoutbar editor-actions"><button id="restore">原始排列</button><button id="empty">清空</button></div>
+      </details>
+    </aside>
+    <section class="editor-workspace" aria-label="平面圖工作區">
+      <div class="editor-workbar">
+        <div class="layoutbar editor-selection"><button id="undo">復原</button><button id="redo">重做</button><button id="rotate">旋轉</button><button id="mirror">鏡像</button><button id="duplicate">複製</button><button id="delete-desk">刪除</button><button id="select-all">全選移動</button><button id="seat-detail">座位細部</button></div>
+        <div class="editor-zoom" role="group" aria-label="平面圖縮放與平移">
+          <button id="plan-pan" aria-pressed="false" title="切換平移工具">平移</button>
+          <button id="plan-zoom-out" aria-label="縮小平面圖">−</button>
+          <button id="plan-fit" title="重設平面圖縮放與位置">100%</button>
+          <button id="plan-zoom-in" aria-label="放大平面圖">＋</button>
+        </div>
+      </div>
+      <div class="editor-stage">
+        <canvas id="plan" width="980" height="700" aria-label="辦公室平面圖"></canvas>
+      </div>
+      <div class="editor-status"><span id="count"></span><div id="editor-msg" role="status"></div></div>
+    </section>
+  </div>
+  <footer class="editor-footer">
+    <div class="layoutbar editor-actions"><label class="filebutton">匯入 JSON<input id="import-json" type="file" accept=".json,application/json"></label><button id="export-json">匯出 JSON</button><button id="export-plan">平面圖 PNG</button></div>
+    <div class="layoutbar editor-actions"><button id="save-as">另存</button><button id="apply-layout">套用</button></div>
+  </footer>
+</dialog><dialog id="seat-panel" aria-labelledby="seat-title">
+  <header class="seat-header">
+    <div><h2 id="seat-title">座位細部</h2><strong></strong></div>
+    <button data-seat-cancel aria-label="關閉座位細部">×</button>
+  </header>
+  <div class="seat-body">
+    <section class="seat-preview" aria-label="座位 3D 預覽">
+      <div class="seat-preview-bar">
+        <span>3D 預覽</span>
+        <div class="layoutbar segmented" role="group" aria-label="顯示範圍"><button data-seat-layer="all">完整</button><button data-seat-layer="top">桌面</button><button data-seat-layer="under">桌下</button></div>
+      </div>
+      <div class="seat-view"></div>
+      <div data-seat-wiring></div>
+    </section>
+    <aside class="seat-sidebar" aria-label="座位設備與調整">
+      <section>
+        <h3>家具與筆電</h3>
+        <div class="layoutbar seat-action-grid"><button data-seat-add="chair">＋椅子</button><button data-seat-add="cabinet">＋三層櫃</button><button data-seat-add="laptop">＋筆電</button></div>
+      </section>
+      <section>
+        <h3>螢幕</h3>
+        <div class="layoutbar seat-action-grid"><button data-seat-add="monitor24">＋24 吋</button><button data-seat-add="monitor32">＋32 吋</button></div>
+        <div class="seat-monitor-controls" data-seat-monitor hidden>
+          <label>螢幕方向 <select data-monitor-orientation><option value="landscape">橫向</option><option value="portrait">直立</option></select></label>
+          <label>支架款式 <select data-monitor-stand><option value="fixed">固定式底座</option><option value="lift">升降式底座</option><option value="arm">桌面支臂</option></select></label>
+          <label data-monitor-lift>升高 <input data-monitor-height type="range" min="0" max="18" step="1"><output data-monitor-height-value></output></label>
+        </div>
+      </section>
+      <section>
+        <h3>輸入設備</h3>
+        <div class="layoutbar seat-action-grid"><button data-seat-add="mouse">＋滑鼠</button><button data-seat-add="membrane">＋薄膜鍵盤</button><button data-seat-add="keypad">＋數字小鍵盤</button><button data-seat-add="mechanical">＋機械鍵盤</button></div>
+      </section>
+      <section>
+        <h3>文件收納</h3>
+        <div class="layoutbar seat-action-grid"><button data-seat-add="trayStack">＋三層文件盤</button><button data-seat-add="fileSorter">＋直立分類架</button></div>
+      </section>
+      <section>
+        <h3>延長線</h3>
+        <div class="layoutbar seat-field"><label>延長線位置 <select data-strip-surface><option value="top">桌上</option><option value="under">桌下</option></select></label></div>
+        <div class="layoutbar seat-action-grid"><button data-seat-add="stripMaster">＋總開關延長線</button><button data-seat-add="stripIndividual">＋獨立開關延長線</button></div>
+      </section>
+      <section>
+        <h3>調整選取項目</h3>
+        <div class="layoutbar seat-transform"><label>旋轉 <input data-seat-angle type="range" min="0" max="359" step="1"><output data-seat-angle-value></output></label><button data-seat-rotate="-15" title="逆時針旋轉 15°">↶ 15°</button><button data-seat-rotate="15" title="順時針旋轉 15°">↷ 15°</button><span data-lid-tools hidden><button data-lid="0">蓋上</button><button data-lid="105">打開</button><label>開合 <input data-lid-angle type="range" min="0" max="150" step="1"><output data-lid-value></output></label></span><button data-wire-duplicate>複製設備</button><button data-seat-remove>移除選取</button></div>
+        <div class="seat-monitor-controls" data-seat-chair hidden>
+          <label>裝上頭枕 <input type="checkbox" data-chair-headrest></label>
+          <label>座高 <input type="range" data-chair-height min="42" max="55" step="1" aria-label="座高（公分）"><output data-chair-height-value></output></label>
+        </div>
+        <output class="seat-feedback" data-seat-feedback aria-live="polite"></output>
+      </section>
+    </aside>
+  </div>
+  <footer class="seat-footer layoutbar">
+    <button data-seat-cancel>取消</button>
+    <button data-seat-apply>套用</button>
+  </footer>
+</dialog></main><script type="module" src="js/app.js?v=36"></script></html>

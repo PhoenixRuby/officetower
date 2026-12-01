@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {effectiveFootprint,footprintPerimeter} from '../js/layout/building-footprint.js';
+import {buildingFacadeRuns} from '../js/environment/building-body.js';
+const window={type:'window',axis:'x',x:-.75,z:2,length:13.5,floorSide:'positive'};
+const layout={edges:[window]};
+const r=effectiveFootprint(layout);
+assert.equal(Math.max(...r.map(a=>a[3])),2);
+assert.equal(buildingFacadeRuns(r).length,4);
+assert.equal(Math.max(...effectiveFootprint({edges:[{...window,keepFloor:true}]}).map(a=>a[3])),5.5);
+assert.equal(Math.max(...effectiveFootprint({edges:[{...window,type:'meetingGlass'}]}).map(a=>a[3])),5.5);
+const l=effectiveFootprint({floorCells:['0,0','1,0','0,1']});
+assert.equal(buildingFacadeRuns(l).length,6);
+assert.equal(footprintPerimeter([]).length,0);
+console.log('Effective building footprint passed');

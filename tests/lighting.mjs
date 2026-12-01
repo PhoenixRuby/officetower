@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three.module.js';
+import {officeLighting} from '../js/environment/lighting.js';
+import {carpet} from '../js/environment/carpet.js';
+
+const scene = new T.Scene(), renderer = {shadowMap:{}};
+const lighting = officeLighting(T,scene,renderer);
+assert.equal(renderer.shadowMap.enabled,true);
+assert.equal(renderer.shadowMap.type,T.PCFSoftShadowMap);
+assert.equal(renderer.shadowMap.autoUpdate,false);
+const light = scene.children.find(o => o.isDirectionalLight);
+assert.equal(light.castShadow,true);
+lighting.fit({minX:-12,maxX:8,minZ:-4,maxZ:12});
+assert.deepEqual(light.target.position.toArray(),[-2,0,4]);
+assert.equal(renderer.shadowMap.needsUpdate,true);
+const frame = new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial());
+const glass = new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({transparent:true,opacity:.2}));
+const group = new T.Group().add(frame,glass);
+lighting.register(group);
+assert.ok(frame.castShadow && frame.receiveShadow);
+assert.ok(!glass.castShadow && glass.receiveShadow);
+const floor = carpet(T);
+assert.ok(floor.receiveShadow && floor.material.lights);
+assert.ok(Object.hasOwn(floor.material.uniforms,'directionalShadowMap'));
+assert.match(floor.material.vertexShader,/#include <shadowmap_vertex>/);
+assert.match(floor.material.fragmentShader,/getShadowMask()/);
+console.log('Office lighting and shadow registration passed');

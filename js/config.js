@@ -1,0 +1,1 @@
+export const config = Object.freeze({tile:2/3, carpetTile:0.5, carpetOrigin:Object.freeze({x:-7.5,z:-4}), ceiling:2.6, nearDetail:10, farDetail:13, background:0xbec1c4, eyeHeight:1.62, bounds:{minX:-7.5,maxX:6,maxZ:5.5,minZ:-4}});

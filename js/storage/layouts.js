@@ -1,0 +1,54 @@
+import {floorLimit,floorsOf,verticalFits,verticalLimit} from '../layout/levels.js';
+import {chairSettings} from '../models/chair.js';
+import {monitorSettings} from '../models/seat-monitor.js';
+import {isMonitor} from '../layout/seat-wiring.js';
+import {normalizeScenery} from "../environment/scenery.js";
+import {surfaceEntries} from "../layout/floor-surface.js";
+import {doorTileDepth} from "../layout/door-tiles.js";
+import {normalizeWiring} from "../layout/seat-wiring.js";
+import {accessoryTypes} from "../models/seat-accessories.js";
+import {grid,bounds,connected,covers} from "../layout/floor-grid.js";import {limits,rects} from "../layout/geometry.js";
+import {valid} from '../layout/geometry.js';
+export const uid=()=>crypto.randomUUID();
+export function validateParts(parts){
+ if(!parts||typeof parts!=="object"||Array.isArray(parts))return undefined;
+ const legacy=new Set(["laptop","cabinet","chair"]);
+ return Object.fromEntries(Object.entries(parts).filter(([k,p])=>legacy.has(k)||(p&&Object.hasOwn(accessoryTypes,p.kind))).map(([k,p])=>{
+ const result={...Object.fromEntries(["x","z","rotation"].map(a=>[a,Number.isFinite(p?.[a])?Math.max(-360,Math.min(360,p[a])):0])),hidden:p?.hidden===true};
+ if(k==="chair") Object.assign(result,chairSettings(p??{}));
+ if(k==="laptop")result.lidAngle=Number.isFinite(p?.lidAngle)?Math.max(0,Math.min(150,p.lidAngle)):105;
+ if(isMonitor(p?.kind)) Object.assign(result,monitorSettings(p));
+ if(!legacy.has(k)){result.kind=p.kind;result.surface=p.kind.startsWith("strip")&&p.surface==="under"?"under":"top";}
+ return [k,result];
+ }));
+}
+function validateFloor(d){if(d?.schemaVersion!==1||!Array.isArray(d.objects)||d.objects.length>200)throw Error('不支援的配置格式');const ids=new Set();const objects=d.objects.map(s=>{if(!['officeDesk','copier','shredder','paperCarton','laptop'].includes(s.type)||(s.type==='officeDesk'&&!['left','right'].includes(s.variant))||![0,90,180,270].includes(s.rotation)||!Number.isFinite(s.x)||!Number.isFinite(s.z)||typeof s.id!=='string'||ids.has(s.id))throw Error('物件資料錯誤');ids.add(s.id);const parts=validateParts(s.parts);return {id:s.id,type:s.type,variant:s.variant,x:s.x,z:s.z,rotation:s.rotation,parts,...(s.type==="officeDesk"&&s.wiring?{wiring:normalizeWiring(s.wiring,parts)}:{})}});const floorCells=grid(d);if(!Array.isArray(floorCells)||floorCells.length>100||floorCells.some(k=>typeof k!=="string"||!/^[-]?\d+,[-]?\d+$/.test(k))||new Set(floorCells).size!==floorCells.length||!connected(floorCells))throw Error("地板資料錯誤");Object.assign(limits,bounds(floorCells));if(objects.some(s=>!valid(s,objects)||rects(s).some(r=>!covers(floorCells,r))))throw Error('物件重疊或超出範圍');return {schemaVersion:1,id:typeof d.id==='string'?d.id:uid(),name:String(d.name||'未命名').slice(0,80),objects,floorCells,tilePosition:{x:Number.isFinite(d.tilePosition?.x)?d.tilePosition.x:0,z:Number.isFinite(d.tilePosition?.z)?d.tilePosition.z:0},carpetPosition: {x:Number.isFinite(d.carpetPosition?.x)?d.carpetPosition.x:-7.5,z:Number.isFinite(d.carpetPosition?.z)?d.carpetPosition.z:-4},...(d.floorSurface?{floorSurface:Object.fromEntries(surfaceEntries(d.floorSurface).map(([x,z,code])=>[`${x},${z}`,code]))}:{}),floorBounds:d.floorBounds&&Object.fromEntries(Object.entries({minX:-7.5,maxX:6,minZ:-4,maxZ:5.5}).map(([k,v])=>[k,Number.isFinite(d.floorBounds[k])?Math.max(-25,Math.min(25,k.startsWith("min")?Math.min(v,d.floorBounds[k]):Math.max(v,d.floorBounds[k]))):v])),palette:Object.fromEntries(Object.entries(d.palette||{}).filter(([k,v])=>["pillar","blind","a","b","tileA","tileB","wood"].includes(k)&&/^#[0-9a-f]{6}$/i.test(v))),wallColor:/^#[0-9a-f]{6}$/i.test(d.wallColor)?d.wallColor:"#eee9df",sky:d.sky==="night"?"night":"day",scenery:normalizeScenery(d.scenery),ceiling:Object.fromEntries(Object.entries(d.ceiling||{}).filter(([k,v])=>/^-?\d+,-?\d+$/.test(k)&&["lamp","fan","vent","roundVent","smoke","emergency","tile"].includes(v))),edges:Array.isArray(d.edges)?d.edges.filter(e=>["wall","window","pillar","door","panelWall","meetingGlass","meetingDoor"].includes(e.type)&&["x","z"].includes(e.axis)&&Number.isFinite(e.x)&&Number.isFinite(e.z)&&Number.isFinite(e.length)&&e.length>0&&e.length<=20&&(e.type!=="door"||e.length>=.1)).map(e=>({...e,panelWidth:Math.max(.1,Math.min(5,Number(e.panelWidth)||1)),fans:Math.max(0,Math.min(2,Math.round(Number(e.fans??1)||0))),splitStart:["min","max","center"].includes(e.splitStart)?e.splitStart:(e.axis==="z"?"max":"min"),...(e.type==="door"?{tileDepth:doorTileDepth(e)}:{}),keepFloor:e.type==="window"&&e.keepFloor===true,width:e.type==="pillar"?Math.max(.2,Math.min(5,Number(e.width)||.8)):undefined,id:typeof e.id==='string'?e.id:uid(),blinds:Array.isArray(e.blinds)?e.blinds.map(v=>Math.max(0,Math.min(1,Number(v)||0))):undefined})):[]}}
+export function validate(d){
+ const ground=validateFloor(d);
+ if(d.upperFloors!==undefined&&(!Array.isArray(d.upperFloors)||d.upperFloors.length>=floorLimit))
+   throw Error("樓層資料錯誤");
+ const upperFloors=(d.upperFloors??[]).map((f,i)=>{
+   if(f?.level!==i+1)throw Error("樓層必須連續排列");
+   const {id,name,schemaVersion,...floor}=validateFloor({...f,schemaVersion:1,id:ground.id,name:ground.name});
+   return {...floor,level:i+1};
+ });
+ if(upperFloors.length)ground.upperFloors=upperFloors;
+ if(d.verticals!==undefined){
+   if(!Array.isArray(d.verticals)||d.verticals.length>verticalLimit)throw Error("電梯井或樓梯間資料錯誤");
+   const ids=new Set();
+   const verticals=d.verticals.map(v=>{
+     if(!v||typeof v.id!=="string"||ids.has(v.id))throw Error("井道或樓梯間識別錯誤");
+     ids.add(v.id);
+     return {id:v.id,type:v.type,x:v.x,z:v.z,width:v.width,depth:v.depth};
+   });
+   if(verticals.some(v=>!verticalFits(v,floorsOf(ground),verticals)))
+     throw Error("井道或樓梯間超出地板、太小，或與設備重疊");
+   if(verticals.length)ground.verticals=verticals;
+ }
+ Object.assign(limits,bounds(grid(ground)));
+ return ground;
+}
+const db=new Promise((resolve,reject)=>{const r=indexedDB.open('office-3d-v5',1);r.onupgradeneeded=()=>r.result.createObjectStore('layouts',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+async function op(mode,fn){const d=await db;return new Promise((resolve,reject)=>{const t=d.transaction('layouts',mode),r=fn(t.objectStore('layouts'));t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+export const all=()=>op('readonly',s=>s.getAll());export const save=d=>op('readwrite',s=>s.put(validate(d)));export const remove=id=>op('readwrite',s=>s.delete(id));
+export function download(name,data){const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}

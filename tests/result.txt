@@ -1,0 +1,25 @@
+Accessory validation and JSON round-trip passed
+Building footprint and independent ground fade passed
+Effective building footprint passed
+Overview orbit and third-person look angles passed
+carpet grid passed
+carpet position and meeting joins passed
+Chair geometry, floor contact, arm clearance and layout passed
+C3376 four drawers, feeder, card reader and output passed
+Door tile sides, palette and JSON round-trip passed
+Entrance door direction, passage, JSON and transparent window passed
+floor corners: 20 assertions passed
+Fine floor cells, both diagonals, independent materials and JSON passed
+endpoint snap: passed
+Layout geometry tests passed
+Multi-floor JSON, shaft fit, adjacent-floor actions and overview outlines passed
+Office lighting and shadow registration passed
+meeting door: 16 combinations passed
+Plan zoom preserves the pointer anchor and respects limits
+Two scenery presets, window proximity, overview and layout round-trip passed
+Seat wiring, routing, power and JSON round-trip passed
+Snapped perpendicular wall corners passed
+Window partition tests passed
+Boundary direction tests passed
+Split origin tests passed
+Custom panel spacing tests passed
