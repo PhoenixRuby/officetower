@@ -16,6 +16,7 @@ Multi-floor JSON, shaft fit, adjacent-floor actions and overview outlines passed
 Office lighting and shadow registration passed
 meeting door: 16 combinations passed
 Plan zoom preserves the pointer anchor and respects limits
+basic project OK
 Two scenery presets, window proximity, overview and layout round-trip passed
 Seat wiring, routing, power and JSON round-trip passed
 Snapped perpendicular wall corners passed
