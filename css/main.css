@@ -200,3 +200,19 @@
 
 /* fix 40 shared project dialog */
 #project-dialog{width:min(440px,92vw);max-height:90svh;overflow:auto;border:1px solid #aab5bf;border-radius:14px;padding:20px;background:#f4f6f7;color:#344b63;box-shadow:0 12px 40px #26374630}#project-dialog::backdrop{background:#26374688}#project-dialog header,#project-dialog footer{display:flex;align-items:center;gap:8px}#project-dialog header{justify-content:space-between;border-bottom:1px solid #d5dde3;padding-bottom:12px}#project-dialog h3{margin:0;font-size:19px}#project-dialog header button{width:30px;height:30px}#project-dialog p{white-space:pre-wrap;line-height:1.6}#project-dialog .project-dialog-name{margin-top:14px;padding:12px;background:#e7edf1;border-radius:8px;font-weight:600;overflow-wrap:anywhere}#project-dialog label:not([hidden]){display:grid;gap:6px;margin:12px 0}#project-dialog input{width:100%;padding:9px;border:1px solid #aab5bf;border-radius:7px;font:inherit}#project-dialog footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid #d5dde3;padding-top:14px}#project-dialog footer button{width:auto;height:auto;min-height:36px;padding:7px 13px;font-size:14px}#project-dialog [data-ok]{background:#1685d9;color:white;border-color:#1685d9}#project-dialog [data-ok].danger{background:#b83d3d;border-color:#b83d3d}#project-dialog [hidden]{display:none!important}
+/* Fix 41: one hover surface, independent menu control. */
+.project-record:hover,.project-record:focus-within{background:#eaf4fd;border-color:#1685d9}
+.project-card .project-record-open,.project-card .project-record-open:hover{background:transparent;border-color:transparent;color:inherit;box-shadow:none}
+.project-record:hover .project-record-open strong{color:#1685d9}
+.project-record-open img{width:96px;height:72px;flex-shrink:0}
+.project-record summary{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;box-sizing:border-box}
+.project-record summary:hover,.project-record details[open] summary{background:#d3e9fa;color:#1685d9}
+.project-record summary::-webkit-details-marker{display:none}
+
+/* Fix 42: square project icon, natural row height. */
+.project-record{min-height:70px;padding:6px 8px;gap:4px}
+.project-card .project-record-open{width:auto;height:auto;min-height:56px;padding:0;border:0;gap:12px;font-size:14px;line-height:1.3}
+.project-record-open img{display:block;width:56px;height:56px;min-width:56px;max-width:56px;max-height:56px;flex:0 0 56px;object-fit:contain;padding:3px;background:#e0e3e3;border-radius:9px}
+.project-record-open span{gap:4px}
+.project-record-open small{font-size:12px}
+.project-record details{flex:0 0 34px}
