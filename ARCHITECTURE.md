@@ -174,3 +174,13 @@ buildingFacadeRuns 合併同側連續的外周線段，依各段長度分配玻�
 `environment/entrance-door.js` 依畫面時間更新門扇鉸鏈，移動期間同步更新碰撞與陰影。`environment/windows.js` 依牆面方向分配同色系明暗，轉角補塊使用相同的面材質。
 
 `core/view-settings.js` 管理視角設定的暫存及儲存，沿用現有 LocalStorage 鍵名。3D 主選單直接從 WebGL 畫布匯出 PNG，平面圖匯出仍由配置器處理。
+
+
+## Preview 8 fix 48｜跨樓層設施基礎
+- Favicon 改用 project-building.png，首頁桌椅不變。
+- 電梯與樓梯分類改為跨樓層設施，選取時顯示共用樓層範圍。
+- 各樓層獨立 floorCells；全棟共用 X/Z 公尺座標，樓層高度暫維持 3.2m。facilityCoverage 統一檢查設施覆蓋及家具衝突；既有 JSON 格式不變。
+- 本階段仍為全棟貫穿設施；指定服務樓層、動態屋頂及局部匯入匯出留待後續。
+
+### 程式版本（fix 49）
+`js/version.js` 管理 APP_VERSION、顯示文字及匯出來源版本；`js/layout/version-info.js` 負責首頁共用 Dialog。資料 schemaVersion 獨立管理。index.htm 保留靜態 Title 與版號作為 JS 載入前的備援，發布時同步更新及調整 cache query。

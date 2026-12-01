@@ -34,3 +34,13 @@ assert.ok(positions.count>0);
 assert.ok(Array.from({length:positions.count},(_,i)=>positions.getY(i)).every(y=>Math.abs(y+storyHeight)<1e-6));
 stack.dispose();
 console.log('Multi-floor JSON, shaft fit, adjacent-floor actions and overview outlines passed');
+
+// Independent floor footprints may differ, provided the shared core fits.
+const {facilityCoverage,floorElevation}=await import('../js/layout/levels.js');
+const different=structuredClone(project);
+different.upperFloors[0].floorCells=different.upperFloors[0].floorCells.filter(k=>k!=='0,2');
+assert.notDeepEqual(different.floorCells,different.upperFloors[0].floorCells);
+assert.doesNotThrow(()=>validate(different));
+assert.ok(facilityCoverage(elevator,floorsOf(different)).every(f=>f.covered&&f.clear));
+assert.equal(floorElevation(2),6.4);
+console.log('Independent footprints and shared coordinate coverage passed');

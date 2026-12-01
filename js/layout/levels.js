@@ -4,6 +4,14 @@ import {rects} from './geometry.js';
 export const storyHeight = 3.2;
 export const floorLimit = 8;
 export const verticalLimit = 20;
+// All floors share world X/Z coordinates in metres; level zero is 1F.
+// Footprints remain independent; only shared facilities require overlap.
+export function floorElevation(level) { return level * storyHeight; }
+export function facilityCoverage(module, floors) {
+  const shape=verticalRect(module);
+  return floors.map(f=>({level:f.level,covered:covers(grid(f),shape),
+    clear:f.objects.every(o=>rects(o).every(r=>!interiorOverlap(r,shape)))}));
+}
 export const verticalTypes = {elevator:'電梯井',stairs:'樓梯間'};
 
 function floorData(record) {
@@ -51,8 +59,7 @@ export function verticalFits(module,floors,verticals) {
   if(!Object.hasOwn(verticalTypes,module.type)||!supports(module)||!Number.isFinite(module.x)||!Number.isFinite(module.z))return false;
   const shape=verticalRect(module);
   return !verticals.some(v=>v.id!==module.id&&interiorOverlap(shape,verticalRect(v))) &&
-    floors.every(floor=>covers(grid(floor),shape)&&
-      floor.objects.every(object=>rects(object).every(r=>!interiorOverlap(r,shape))));
+    facilityCoverage(module,floors).every(f=>f.covered&&f.clear);
 }
 
 export function verticalAt(verticals,x,z) {

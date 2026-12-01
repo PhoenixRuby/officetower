@@ -315,3 +315,15 @@ Preview 8 Fix 1：桌下固定插座移至桌後踢腳板，插座中心離地 1
 ## Preview 8 fix 47
 - 平面配置新增磁吸與輔助線開關、拖曳及貼上對齊、附近走道尺寸比較。Alt 暫停磁吸。
 - 走道以平面矩形外緣估算，不含座位細部活動範圍。
+
+
+## Preview 8 fix 48｜跨樓層設施基礎
+- Favicon 改用 project-building.png，首頁桌椅不變。
+- 電梯與樓梯分類改為跨樓層設施，選取時顯示共用樓層範圍。
+- 各樓層獨立 floorCells；全棟共用 X/Z 公尺座標，樓層高度暫維持 3.2m。facilityCoverage 統一檢查設施覆蓋及家具衝突；既有 JSON 格式不變。
+- 本階段仍為全棟貫穿設施；指定服務樓層、動態屋頂及局部匯入匯出留待後續。
+
+## Preview 8 fix 49｜版本資訊
+- 瀏覽器 Title、首頁版號與版本說明共用 version.js。
+- 首頁版號可開啟共用 Dialog，歷史紀錄直接讀取 CHANGELOG.md。
+- JSON 匯出附加 appVersion，schemaVersion 不變；舊版匯入維持相容。
