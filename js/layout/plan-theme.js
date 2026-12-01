@@ -12,3 +12,11 @@ const nightColors = Object.freeze({
 });
 export function planColor(color,night){return night?(nightColors[color]??color):color;}
 export function planWatermark(opacity,night){return `rgba(${night?'17,30,42':'244,246,247'},${opacity})`;}
+
+// Default rail color is a 3D material, not a suitable 2D grid color.
+export function planCeilingGrid(color,night){
+ const base=typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)?color.toLowerCase():'#e5e5e2';
+ if(base==='#e5e5e2')return night?'#647989':'#a2adb6';
+ const target=night?[100,121,137]:[162,173,182];
+ return '#'+target.map((v,i)=>Math.round(v*.75+parseInt(base.slice(1+i*2,3+i*2),16)*.25).toString(16).padStart(2,'0')).join('');
+}

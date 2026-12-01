@@ -3,7 +3,7 @@
 body.night-theme{color-scheme:dark;--ui-ink:#e2edf7;--ui-muted:#b5c7d8;--ui-panel:#182b3c;--ui-surface:#1d3143;--ui-raised:#233748;--ui-control:#263d50;--ui-border:#40576b;--ui-accent:#65c7ff;--ui-primary:#176cb2;--ui-hover:#34556e;--ui-selected:#245b88;--ui-warning:#ffd08a;--ui-danger:#ff9d9d;--ui-success:#83dfb6;--ui-hud:#edf6ff;--ui-shadow:#061426;--ui-hud-fade:#081a32b0;--ui-ball:radial-gradient(circle at 34% 28%,#a7d4f2,#456b91,#142a43);--ui-home:#101e30;--ui-floor:#c3e1ff}
 body{color:var(--ui-ink);accent-color:var(--ui-accent)}
 body :is(#editor,#seat-panel){--editor-ink:var(--ui-ink);--editor-border:var(--ui-border);--editor-muted:var(--ui-muted);--editor-accent:var(--ui-primary);--seat-ink:var(--ui-ink);--seat-border:var(--ui-border);--seat-accent:var(--ui-primary)}
-body :is(#editor,#seat-panel,#view-options,#project-dialog){background:var(--ui-panel)!important;color:var(--ui-ink)!important;border-color:var(--ui-border)!important}
+body :is(#editor,#seat-panel,#view-options,#project-dialog){background:color-mix(in srgb,var(--ui-panel) 80%,transparent)!important;color:var(--ui-ink)!important;border-color:var(--ui-border)!important}
 body :is(#editor .editor-header,.editor-sidebar,.editor-footer,.editor-workbar,.editor-status,#seat-panel .seat-header,.seat-sidebar,#seat-panel .seat-footer,.wiring-workspace section){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-border)}
 body :is(.editor-workspace,.seat-preview-bar,#seat-panel [data-seat-wiring] details,.wiring-strip,#project-dialog .project-dialog-name,#project-dialog .version-history pre){background:var(--ui-raised);color:var(--ui-ink);border-color:var(--ui-border)}
 body :is(#editor,#seat-panel,#view-options,#project-dialog,#project-home,.pad) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=color]),.filebutton){background-color:var(--ui-control);color:var(--ui-ink);border-color:var(--ui-border)}
@@ -34,3 +34,33 @@ body .tools .scene-tool-group button:not(:disabled):active,body .tools .scene-to
 body .tools .scene-tool-group button[aria-pressed=true]:not(#day-night)::after{left:25%;right:25%;bottom:2px;border-radius:2px;box-shadow:none}
 body .tools .scene-tool-group button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){body .tools .scene-tool-group button{transition:none}}
+
+/* Day-only floor navigation: readable over bright scenery, no night HUD glow. */
+body:not(.night-theme) #scene-level{color:#294b65;filter:none}
+body:not(.night-theme) #floor-nav{background:rgba(248,251,253,.88);border:1px solid #a7bac9;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #294b6520}
+body:not(.night-theme) #floor-nav button{background:transparent;color:#294b65;border:0;border-bottom:1px solid #cbd8e2;text-shadow:none;box-shadow:none;transition:background-color 150ms,color 150ms}
+body:not(.night-theme) #floor-nav button:last-child{border-bottom:0}
+body:not(.night-theme) #floor-nav button[data-configured=false]:not([aria-pressed=true]){opacity:1;color:#536b80;border-left:0;border-right:0}
+body:not(.night-theme) #floor-nav button:not([aria-pressed=true]):hover{background:#dcebf5;color:#086da9;box-shadow:none}
+body:not(.night-theme) #floor-nav button[aria-pressed=true]{background:#086da9;color:#fff;box-shadow:none;text-shadow:none}
+body:not(.night-theme) #floor-nav button:focus-visible{outline:2px solid #087cc7;outline-offset:-3px}
+
+/* 63.2.15: settings-only camera presets */
+#view-options{max-height:calc(100dvh - 32px);overflow:auto}
+.camera-presets{border-top:1px solid var(--ui-border);margin-top:14px;padding-top:10px}
+.camera-presets h4{margin:0 0 10px;font-size:14px}
+.camera-preset{border:1px solid var(--ui-border);border-radius:8px;padding:10px;margin:8px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.camera-preset small{opacity:.75}.camera-preset>div{display:flex;gap:6px;width:100%;flex-wrap:wrap}.camera-preset>div button{flex:1;padding:0 8px!important;font-size:12px!important}.camera-presets p{font-size:12px;line-height:1.5;margin:8px 0}
+
+/* Startup mode: connected, mutually exclusive buttons. */
+#view-options #startup-view{display:flex;width:100%;gap:0}
+#view-options #startup-view button{flex:1 1 auto;min-width:0;padding:0 5px;font-size:clamp(11px,3.2vw,13px);white-space:nowrap;border-radius:0;position:relative}
+#view-options #startup-view button+button{margin-left:-1px}
+#view-options #startup-view button:first-child{border-radius:7px 0 0 7px}
+#view-options #startup-view button:last-child{border-radius:0 7px 7px 0}
+#view-options #startup-view button[aria-pressed=true],#view-options #startup-view button:focus-visible{z-index:1}
+
+/* Configuration layer: persistent selected state, independent of focus. */
+body #editor #edit-layer button[aria-pressed=true],
+body #editor #edit-layer button[aria-pressed=true]:hover{background:var(--ui-selected);color:var(--ui-accent);border-color:var(--ui-accent);box-shadow:inset 0 -2px 0 var(--ui-accent);position:relative;z-index:1}
+body #editor #edit-layer button:focus-visible{outline-offset:-3px;z-index:2}

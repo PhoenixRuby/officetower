@@ -1,4 +1,4 @@
-import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=63.1';
+import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=63.2.14';
 import {projectDialog} from './project-dialog.js?v=63.1';
 export function initVersionInfo(){
   document.title=versionTitle;

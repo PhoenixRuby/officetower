@@ -38,6 +38,7 @@ function buildChair(T) {
   const white = standard(0xf1f0e9, {roughness:.55});
   const black = standard(0x292a2b, {roughness:.84});
   const chrome = new T.MeshMatcapMaterial({matcap:silverReflection(T)});
+  chrome.userData.officeChairChrome=true;
   const pixels = new Uint8Array(16 * 16 * 4);
   for (let y=0; y<16; y++) for (let x=0; x<16; x++) {
     const i = 4*(y*16+x);

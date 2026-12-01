@@ -61,3 +61,25 @@ for(const x of [-7.5,6])for(const z of [-4,5.5])for(const y of [-20,0]){
 drag(canvas,-600);
 assert.equal(controls.lookingBelowOffice,true);
 console.log('Overview orbit and third-person look angles passed');
+
+controls.setExteriorView(true);
+assert.ok(Math.abs(direction().y)<.1);
+assert.ok(camera.position.y>0 && camera.position.y< c.ceiling);
+const before=camera.position.clone();
+for(const [type,x,y] of [['pointerdown',0,0],['pointermove',100,60],['pointerup',100,60]])canvas.dispatchEvent(Object.assign(new Event(type),{pointerId:2,button:2,clientX:x,clientY:y}));
+assert.ok(camera.position.distanceTo(before)>1);
+const moved=camera.position.clone();controls.tick(.016);assert.ok(camera.position.distanceTo(moved)<1e-8);
+controls.reset();assert.ok(camera.position.distanceTo(before)<1e-8);
+controls.setExteriorView(false);assert.ok(direction().y<-.3);
+console.log('Exterior default, persistent pan and reset passed');
+
+// Independent persistent presets, including pan and orbit.
+const store=new Map();globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+controls.setExteriorView(true);controls.move(.8,.6);drag(canvas,35);
+const exteriorSaved=camera.position.clone();assert.equal(controls.savePreset('exterior'),true);
+controls.setExteriorView(false);controls.move(.4,.2);const overviewSaved=camera.position.clone();assert.equal(controls.savePreset('overview'),true);
+assert.equal(controls.savePreset('exterior'),false);controls.reset();assert.ok(camera.position.distanceTo(overviewSaved)<1e-8);
+controls.setExteriorView(true);assert.ok(camera.position.distanceTo(exteriorSaved)<1e-8);
+const reloadedCamera=new T.PerspectiveCamera();const reloaded=cameraController(T,reloadedCamera,element());reloaded.setOverviewBuilding(true);reloaded.setExteriorView(true);assert.ok(reloadedCamera.position.distanceTo(exteriorSaved)<1e-8);
+assert.equal(reloaded.clearPreset('exterior'),true);assert.equal(reloaded.hasPreset('exterior'),false);assert.equal(reloaded.hasPreset('overview'),true);
+console.log('Independent camera presets and reload passed');

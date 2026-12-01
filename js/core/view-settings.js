@@ -1,3 +1,4 @@
+import {startupPreference,saveStartupPreference} from './startup-view.js';
 export function viewSettings(camera, readScene, applyScene) {
   const $=selector=>document.querySelector(selector);
   const dialog=$('#view-options');
@@ -9,6 +10,13 @@ export function viewSettings(camera, readScene, applyScene) {
   };
   const floorButtons=[...dialog.querySelectorAll('[data-floor-style]')];
   let floorStyle;
+  const startupButtons=[...dialog.querySelectorAll('[data-startup-view]')];
+  let startupMode;
+  function selectStartupMode(value){
+    startupMode=value;
+    for(const button of startupButtons)button.setAttribute('aria-pressed',String(button.dataset.startupView===value));
+  }
+  for(const button of startupButtons)button.onclick=()=>selectStartupMode(button.dataset.startupView);
 
   function selectFloorStyle(style) {
     floorStyle=style;
@@ -21,7 +29,13 @@ export function viewSettings(camera, readScene, applyScene) {
   for(const button of floorButtons)
     button.onclick=()=>selectFloorStyle(button.dataset.floorStyle);
 
+  const presetRows=[...dialog.querySelectorAll('[data-camera-preset]')];
+  const message=$('#camera-preset-message');
+  function refreshPresets(){for(const row of presetRows){const k=row.dataset.cameraPreset;row.querySelector('[data-preset-state]').textContent=camera.hasPreset(k)?'自訂預設':'原始預設';row.querySelector('[data-preset-save]').disabled=camera.presetMode!==k;row.querySelector('[data-preset-clear]').disabled=!camera.hasPreset(k);}}
+  for(const row of presetRows){const k=row.dataset.cameraPreset;row.querySelector('[data-preset-save]').onclick=()=>{message.textContent=camera.savePreset(k)?'已儲存目前視角，下次進入時套用。':'無法儲存視角，請確認瀏覽器儲存權限。';refreshPresets()};row.querySelector('[data-preset-clear]').onclick=()=>{message.textContent=camera.clearPreset(k)?'已恢復原始預設。':'無法清除預設視角。';refreshPresets()};}
   $('#view-settings').onclick=()=>{
+    selectStartupMode(startupPreference(localStorage));
+    message.textContent='僅能儲存目前觀看模式的視角；變更立即儲存。';refreshPresets();
     if(document.pointerLockElement)document.exitPointerLock();
     const saved={...camera.getSettings(),...readScene()};
     for(const [key,[input,output,format]] of Object.entries(fields)){
@@ -35,6 +49,7 @@ export function viewSettings(camera, readScene, applyScene) {
   $('#save-options').onclick=()=>{
     const values=Object.fromEntries(Object.entries(fields).map(([key,[input]])=>[key,input.valueAsNumber]));
     camera.setSettings(values);
+    saveStartupPreference(localStorage,startupMode);
     applyScene({distance:values.distance,floorStyle});
     try{
       for(const [key,[,,,storageKey]] of Object.entries(fields))localStorage.setItem(storageKey,values[key]);
