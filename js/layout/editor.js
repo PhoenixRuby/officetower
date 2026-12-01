@@ -36,8 +36,12 @@ if(!current){
   $('#project-basic').onclick=()=>activate(()=>basicProject(uid()));
   $('#project-import').onclick=()=>$('#project-file').click();
   $('#project-file').onchange=e=>{const file=e.target.files[0];if(file)activate(async()=>({...JSON.parse(await file.text()),id:uid()}));e.target.value='';};
-  const list=$('#project-saved');for(const r of records){const option=new Option(r.name,r.id);list.add(option);}$('#project-existing').hidden=!records.length;
-  $('#project-resume').onclick=()=>activate(()=>records.find(r=>r.id===list.value));
+  const list=$('#project-saved');
+  async function renderSaved(){records=await all();list.replaceChildren();$('#project-existing').hidden=!records.length;$('#project-count').textContent=`${records.length} 個存檔`;
+   for(const r of records){const row=document.createElement('article');row.className='project-record';const open=document.createElement('button');open.className='project-record-open';const img=document.createElement('img');img.src='assets/office-icon.png';img.alt='';const info=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('small');name.textContent=r.name;const floors=floorsOf(r);meta.textContent=`${floors.length} 個樓層 · ${floors.reduce((n,f)=>n+f.objects.filter(o=>o.type==='officeDesk').length,0)} 個座位`;info.append(name,meta);open.append(img,info);open.onclick=()=>activate(()=>r);const menu=document.createElement('details');const summary=document.createElement('summary');summary.textContent='⋮';summary.setAttribute('aria-label','存檔操作');menu.append(summary);const actions=document.createElement('div');actions.className='project-menu';
+   const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{menu.open=false;try{await fn()}catch(e){status.textContent=e.message}};actions.append(b)};
+   action('開啟',()=>activate(()=>r));action('重新命名',async()=>{const n=prompt('專案名稱',r.name);if(n?.trim()){await save({...r,name:n.trim()});await renderSaved()}});action('建立副本',async()=>{await save({...structuredClone(r),id:uid(),name:r.name+' 副本'});await renderSaved()});action('匯出',()=>download(r.name+'.json',new Blob([JSON.stringify(r,null,2)],{type:'application/json'})));action('刪除存檔',async()=>{if(confirm(`刪除「${r.name}」？`)){await remove(r.id);await renderSaved()}});menu.append(actions);row.append(open,menu);list.append(row);}
+  }renderSaved().catch(e=>status.textContent=e.message);
  });
  await refresh().catch(e=>msg(e.message));
 }
