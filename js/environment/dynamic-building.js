@@ -1,7 +1,7 @@
 import {effectiveFootprint,footprintPerimeter} from '../layout/building-footprint.js';
 import {buildingBody,buildingFacadeRuns} from './building-body.js?v=63.1';
 import {config} from '../config.js';
-import {storyHeight,verticalRect} from '../layout/levels.js?v=63.2.58';
+import {storyHeight,verticalRect} from '../layout/levels.js?v=63.2.63';
 
 // Rectangle difference preserves holes and non-rectangular floor outlines.
 export function subtractRegions(regions,cuts){

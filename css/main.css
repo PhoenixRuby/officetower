@@ -342,3 +342,5 @@
 
 #lighting-tools .lighting-count.lighting-types{grid-template-columns:repeat(2,minmax(0,1fr))}
 body #scene-level .department-nav .circuit-actions button[aria-pressed=true]{background:#009cff!important;color:white!important}
+
+#metrics{z-index:15;width:min(340px,calc(100vw - 24px));max-height:calc(100svh - 125px);overflow:auto;font-size:12px;white-space:normal}#metrics[hidden],#metrics [hidden]{display:none!important}#metrics .perf-head,#metrics .perf-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}#metrics .perf-head strong{flex:1}#metrics button{font-size:12px;padding:5px 8px;border-radius:5px;cursor:pointer}#metrics button:disabled{opacity:.4;cursor:default}#metrics [data-p="live"],#metrics [data-p="summary"],#metrics [data-p="events"]{white-space:pre-line;line-height:1.5;margin-top:8px}#metrics [data-p="history"]{border-top:1px solid currentColor;margin-top:8px;padding-top:8px}#metrics svg{width:100%;display:block}#metrics [data-p="status"]{font-weight:600}
