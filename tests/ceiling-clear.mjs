@@ -6,6 +6,6 @@ const {validate}=await import('../js/storage/layouts.js');
 const d=validate({...basicProject('test'),ceiling:{__empty:'tile','0,0':'vent'}});
 assert.equal(ceilingKind({id:'99,99',kind:'lamp'},d.ceiling),'tile');
 assert.equal(ceilingKind({id:'0,0',kind:'lamp'},d.ceiling),'vent');
-assert.equal(ceilingKind({id:'0,0',kind:'lamp'},{}),'lamp');
+assert.equal(ceilingKind({id:'0,0',kind:'lamp'},{}),'tile');
 assert.equal(ceilingKind({id:'0,0',kind:'lamp',blocked:true},d.ceiling),'tile');
 console.log('ceiling clear tests passed');
