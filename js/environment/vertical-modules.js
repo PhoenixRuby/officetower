@@ -1,4 +1,4 @@
-import {storyHeight,verticalRect} from '../layout/levels.js';
+import {storyHeight,verticalRect} from '../layout/levels.js?v=63.2.58';
 import {buildingPerimeter} from './building-body.js';
 import {effectiveFootprint} from '../layout/building-footprint.js';
 

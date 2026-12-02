@@ -291,3 +291,54 @@
 .tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{display:grid;justify-items:center;align-content:center;align-self:stretch;gap:6px;min-width:76px;height:70px;padding:5px 8px 10px;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit}
 @media(max-width:1100px){.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{min-width:52px;height:56px;padding:3px 4px 8px;gap:6px}}
 @media(max-width:700px){.tools .scene-tool-group #day-night,.night-theme .tools .scene-tool-group #day-night{min-width:40px;height:44px;gap:2px}}
+
+.circuit-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%}.circuit-tools label,.circuit-list label{display:flex;align-items:center;justify-content:space-between;gap:8px}.circuit-tools small{width:100%}.circuit-tools input[type=number]{width:65px}.circuit-list{display:grid;gap:7px;padding:8px;border-top:1px solid #8885}.circuit-list label{overflow-wrap:anywhere}.circuit-list input{accent-color:#009cff;flex-shrink:0}.circuit-list>div{display:flex;gap:6px}.circuit-list>div button{flex:1}#scene-lights{display:none!important}
+
+#ceiling-tools:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:8px} #ceiling-tools details{width:100%;border-top:1px solid #8194a344;padding:8px 0} #ceiling-tools summary{cursor:pointer;font-weight:600;margin-bottom:6px} #ceiling-tools .ceiling-fields{display:flex;flex-direction:column;gap:6px;align-items:stretch} #ceiling-tools .ceiling-fields label:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:6px} #ceiling-tools [hidden],#surface-tools [hidden]{display:none!important} #ceiling-tools .ceiling-fixtures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px} #ceiling-tools .ceiling-fixtures button{white-space:normal;height:auto;min-height:44px;font-size:12px;padding:4px} #ceiling-tools .ceiling-fixtures button[aria-pressed=true]{background:#009cff;color:white} .circuit-list h4{font-size:12px;margin:8px 0 3px;opacity:.8;border-top:1px solid #8194a344;padding-top:6px}
+/* 63.2.55: dedicated lighting layout */
+#lighting-tools:not([hidden]),#switch-properties:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;width:100%;box-sizing:border-box}
+#lighting-tools [hidden]{display:none!important}
+#lighting-tools .switch-top,#lighting-tools .switch-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+#lighting-tools .switch-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lighting-tools .switch-section{display:flex;flex-direction:column;gap:7px;border-top:1px solid #8194a355;padding-top:10px;min-width:0}
+#lighting-tools h4{margin:0;font-size:13px}#lighting-tools input,#lighting-tools select{min-width:0;max-width:100%;box-sizing:border-box}#lighting-tools #switch-name,#lighting-tools .switch-circuit input{width:100%}
+#lighting-tools .switch-height-row{display:flex;align-items:center;gap:6px}#lighting-tools #switch-height{margin-left:auto;width:65px}
+#lighting-tools .segmented{display:flex;width:100%;gap:0}#lighting-tools .segmented button{flex:1;min-width:0;padding:4px;font-size:12px;white-space:nowrap}#lighting-tools .segmented button[aria-pressed=true]{background:#009cff;color:white}
+#lighting-tools .switch-preview{display:flex;justify-content:center;padding:10px 2px;background:#0002;border-radius:6px}
+#lighting-tools #switch-keys{display:flex;gap:7px;background:#f5f5ef;padding:8px;border-radius:7px;max-width:100%;box-sizing:border-box}
+#lighting-tools #switch-keys .switch-rocker{position:relative;display:flex;align-items:center;justify-content:center;width:48px;min-width:0;height:82px;padding:0;border:1px solid #b9b9b3;border-radius:4px;background:#e2e2dc;color:#536371;font-size:16px;box-shadow:none;flex:1}
+#lighting-tools #switch-keys .switch-rocker[aria-pressed=true]{border:3px solid #009cff;background:#cce9fc;color:#536371;box-shadow:none}
+#lighting-tools .switch-rocker span{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:14px;height:4px;border-radius:1px}
+#lighting-tools #switch-circuits{display:grid;gap:7px}#lighting-tools .switch-circuit{display:grid;gap:6px;padding:7px;border:1px solid #8194a355;border-radius:5px;min-width:0}#lighting-tools .switch-circuit.active{border-color:#009cff;background:#009cff20}#lighting-tools .switch-circuit label{border-left:3px solid;padding-left:6px;cursor:pointer}#lighting-tools .switch-actions button{white-space:normal;height:auto;min-height:34px;font-size:12px;padding:4px}#lighting-tools #switch-delete{align-self:stretch}
+/* 63.2.55: accordion lighting panels */
+#lighting-tools .lighting-heading,#lighting-tools .lighting-card-head{display:flex;align-items:center;gap:4px;min-width:0}
+#lighting-tools .lighting-heading h3{flex:1;margin:0}
+#lighting-tools #switch-add{width:30px;min-width:30px;padding:0;font-size:20px}
+#lighting-tools #switch-add svg{display:none}
+#lighting-tools #switch-list{display:grid;gap:7px;min-width:0}
+#lighting-tools .lighting-card{border:1px solid #8194a355;border-radius:6px;overflow:hidden;min-width:0}
+#lighting-tools .lighting-card.expanded{border-color:#009cff}
+#lighting-tools .lighting-card-head{background:#8194a322;padding:4px}
+#lighting-tools .expanded>.lighting-card-head{background:#009cff;color:white}
+#lighting-tools .lighting-card-select{display:flex;flex:1;align-items:center;gap:6px;min-width:0;height:auto;min-height:36px;text-align:left;background:transparent!important;border:0!important;box-shadow:none!important;padding:3px;color:inherit}
+#lighting-tools .lighting-card-label{display:grid;flex:1;min-width:0;overflow-wrap:anywhere}
+#lighting-tools .lighting-card-label small{font-size:11px;opacity:.8}
+#lighting-tools .lighting-mini{display:flex;gap:2px;background:#f4f4ef;border-radius:3px;padding:3px;flex:none}
+#lighting-tools .lighting-mini i{width:5px;height:18px;background:#c8c8c2;border-radius:1px}
+#lighting-tools .lighting-close,#lighting-tools .lighting-key-close{border:0!important;background:transparent!important;box-shadow:none!important;min-width:0;width:20px;height:22px;padding:0;font-size:16px;color:inherit}
+#lighting-tools .lighting-card-body{display:grid;gap:8px;padding:8px;min-width:0}
+#lighting-tools .lighting-field{display:grid;gap:4px;min-width:0}
+#lighting-tools .lighting-field input{width:100%;min-width:0}
+#lighting-tools .lighting-count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid #8194a355;border-radius:5px;overflow:hidden}
+#lighting-tools .lighting-count button{min-width:0;width:100%;padding:4px 0;border:0;border-radius:0;font-size:12px;white-space:nowrap;box-shadow:none}
+#lighting-tools .lighting-count button[aria-pressed=true]{background:#009cff!important;color:white!important}
+#lighting-tools .lighting-rockers{display:flex;gap:5px;background:#f5f5ef;padding:7px;border-radius:6px;max-width:100%;box-sizing:border-box}
+#lighting-tools .lighting-rocker-wrap{position:relative;flex:1;min-width:0;width:40px}
+#lighting-tools .lighting-rockers .switch-rocker{position:relative;width:100%;height:76px;min-width:0;padding:0;background:#e2e2dc;color:#536371;border:1px solid #b9b9b3;border-radius:4px;font-size:16px;box-shadow:none}
+#lighting-tools .lighting-rockers .switch-rocker[aria-pressed=true]{background:#cce9fc!important;color:#536371!important;border:3px solid #009cff!important}
+#lighting-tools .lighting-key-close{position:absolute;right:1px;top:1px;color:#536371!important;font-size:13px;width:16px;height:18px;z-index:1}
+#lighting-tools .lighting-flip{width:100%;min-width:0}
+.lighting-card-body .lighting-share{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5;white-space:normal}.lighting-card-body .lighting-share input{width:16px;height:16px;flex:none;accent-color:#009cff}.lighting-share-note{font-size:11px;opacity:.75;line-height:1.5}
+
+#lighting-tools .lighting-count.lighting-types{grid-template-columns:repeat(2,minmax(0,1fr))}
+body #scene-level .department-nav .circuit-actions button[aria-pressed=true]{background:#009cff!important;color:white!important}

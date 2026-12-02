@@ -101,7 +101,7 @@ export function addConfiguredFloor(layout,target,sourceLevel,parts,overwrite=fal
  if(overwrite&&sourceLevel===existing.level)throw Error('來源與目標不可相同');
  const source=floors.find(f=>f.level===sourceLevel)??floors[0];
  const next=overwrite&&sourceLevel!==null?structuredClone(existing):{objects:[],edges:[],floorCells:[...grid(source)],sky:source.sky,scenery:source.scenery,palette:structuredClone(source.palette),wallColor:source.wallColor,ceiling:{__empty:'tile'},ceilingRegions:[],groundRegions:[],departments:[]};
- const groups={floor:['floorCells','floorBounds'],plan:['objects','edges'],ground:['groundRegions','floorSurface','tilePosition','carpetPosition'],ceiling:['ceiling','ceilingRegions','ceilingSize','ceilingPosition','ceilingGridColor'],areas:['departments']};
+ const groups={floor:['floorCells','floorBounds'],plan:['objects','edges','lightPanels'],ground:['groundRegions','floorSurface','tilePosition','carpetPosition'],ceiling:['lightCircuits','lightAssignments','lightsOff','ceiling','ceilingRegions','ceilingSize','ceilingPosition','ceilingGridColor'],areas:['departments']};
  if(sourceLevel!==null)for(const [key,fields] of Object.entries(groups))if(parts[key])for(const field of fields){if(source[field]!==undefined)next[field]=structuredClone(source[field]);else delete next[field];}
  const physical=floors.filter(f=>f!==existing).map(f=>({...f,level:f.level+first}));physical.push({...next,level:target});physical.sort((a,b)=>a.level-b.level);
  const base=physical[0].level;const normalized=physical.map(f=>({...f,level:f.level-base}));
