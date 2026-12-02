@@ -20,7 +20,8 @@ assert.equal(datums.length,1);for(let i=1;i<datums.length;i++)assert.ok(Math.abs
 const last=unified.full.children.at(-1),roofTrim=last.children.at(-1).children.find(o=>o.geometry?.attributes.panelKind);
 assert.equal(roofTrim.position.y,storyHeight);const rp=roofTrim.geometry.attributes.position,rk=roofTrim.geometry.attributes.panelKind;
 assert.ok(Array.from({length:rp.count},(_,i)=>i).some(i=>rk.getX(i)===3&&rp.getY(i)>1));unified.dispose();
-const windowsModel=dynamicBuilding(T,floors,1);
+const placeholderFloors=[{...floors[0],placeholder:true},floors[1]];
+const windowsModel=dynamicBuilding(T,placeholderFloors,1);
 const windowFace=windowsModel.full.children[0].children.find(o=>o.geometry?.attributes.panelKind);
 const wp=windowFace.geometry.attributes.position,wk=windowFace.geometry.attributes.panelKind,uv=windowFace.geometry.attributes.facade;
 const ys=[];for(let i=0;i<wp.count;i++)if(wk.getX(i)===10){ys.push(wp.getY(i));assert.ok(uv.getY(i)>=0&&uv.getY(i)<=1.00001);}
@@ -39,3 +40,6 @@ const nightShader=overview.full.children[0].children.find(o=>o.geometry?.attribu
 assert.ok(nightShader.includes('vec3(.002,.002,.001),night'));
 assert.ok(nightShader.includes('color=mix(baseGlass,curtain,blind)'));
 overview.dispose();
+const allConfigured=dynamicBuilding(T,[{...floors[0],placeholder:false},{...floors[1],placeholder:false}],1);
+for(const group of allConfigured.full.children){const facade=group.children.find(o=>o.geometry?.attributes.panelKind);assert.ok(Array.from(facade.geometry.attributes.panelKind.array).every(k=>k!==10));}
+allConfigured.dispose();

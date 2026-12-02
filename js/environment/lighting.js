@@ -44,13 +44,13 @@ export function officeLighting(T, scene, renderer) {
   }
   function bindFloor(material){Object.assign(material.uniforms,{officeFill,lampBounds,lampTexture});}
   const patched=new WeakSet();
-  function localFill(m){
+  function localFill(m,scope={officeFill,lampBounds,lampTexture,furnitureFill,ceilingFill}){
     if(patched.has(m)||!m.isMeshStandardMaterial)return;
     patched.add(m);
     const previous=m.onBeforeCompile, key=m.customProgramCacheKey();
     m.onBeforeCompile=function(shader,renderer){
       previous.call(this,shader,renderer);
-      Object.assign(shader.uniforms,{officeFill,lampBounds,lampTexture, furnitureFill, ceilingFill});
+      Object.assign(shader.uniforms,scope);
       shader.vertexShader='varying vec3 officeWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`vec4 officePosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING
  officePosition=instanceMatrix*officePosition;
@@ -97,5 +97,18 @@ export function officeLighting(T, scene, renderer) {
       object.receiveShadow = true;
     });
   }
-  return {setLamps,bindFloor,fit, register, interiorMood, invalidate, setMood(night,off){nightMood=night;lightsOff=off;hemi.intensity=night?.18:1.45;ambient.intensity=night?.06:.4;officeFill.value=off?0:night?.85:.24;furnitureFill.value=off?0:night?1.35:.22;ceilingFill.value=night?(off?0:1.15):(off?1.65:2.45);light.intensity=night?.25:2.2;light.color.set(night?0xe8efff:0xfffbf4);invalidate()}};
+  // Exterior stories use their own lighting state, not the selected story's lamp map.
+  function exteriorScope(night,off,lamps,bounds){
+    const data=new Uint8Array(mapSize*mapSize*4),texture=new T.DataTexture(data,mapSize,mapSize);
+    texture.minFilter=texture.magFilter=T.LinearFilter;
+    const x0=bounds.minX-2,z0=bounds.minZ-2,w=Math.max(1,bounds.maxX-bounds.minX+4),d=Math.max(1,bounds.maxZ-bounds.minZ+4);
+    for(const [x,z] of lamps)for(let j=Math.max(0,Math.floor((z-2.4-z0)/d*mapSize));j<Math.min(mapSize,Math.ceil((z+2.4-z0)/d*mapSize));j++)for(let i=Math.max(0,Math.floor((x-2.4-x0)/w*mapSize));i<Math.min(mapSize,Math.ceil((x+2.4-x0)/w*mapSize));i++){
+      const r=Math.hypot(x0+(i+.5)*w/mapSize-x,z0+(j+.5)*d/mapSize-z)/2.4,k=(j*mapSize+i)*4;data[k]=Math.max(data[k],Math.round(255*Math.max(0,1-r*r)**2));
+    }texture.needsUpdate=true;
+    const scope={officeFill:{value:off?0:night?.85:.24},furnitureFill:{value:off?0:night?1.35:.22},ceilingFill:{value:night?(off?0:1.15):(off?1.65:2.45)},lampBounds:{value:new T.Vector4(x0,z0,w,d)},lampTexture:{value:texture}};
+    const clones=new Map(),originals=new Map();
+    function material(m){if(!m?.isMeshStandardMaterial||m.transparent)return m;if(!clones.has(m)){const n=m.clone();if(night){n.envMapIntensity=0;n.fog=false;}if(n.userData.officeChairChrome)n.color.setScalar(night?(off?.12:.72):1);else if(!n.userData.officeExteriorFrame)localFill(n,scope);clones.set(m,n);}return clones.get(m);}
+    return {bindFloor(m){Object.assign(m.uniforms,{officeFill:scope.officeFill,lampBounds:scope.lampBounds,lampTexture:scope.lampTexture})},register(root){root.traverse(o=>{if(o.isMesh){originals.set(o,o.material);o.material=Array.isArray(o.material)?o.material.map(material):material(o.material);o.receiveShadow=true;}})},dispose(){for(const [o,m] of originals)o.material=m;texture.dispose();for(const m of clones.values())m.dispose()}};
+  }
+  return {exteriorScope,setLamps,bindFloor,fit, register, interiorMood, invalidate, setMood(night,off){nightMood=night;lightsOff=off;hemi.intensity=night?.18:1.45;ambient.intensity=night?.06:.4;officeFill.value=off?0:night?.85:.24;furnitureFill.value=off?0:night?1.35:.22;ceilingFill.value=night?(off?0:1.15):(off?1.65:2.45);light.intensity=night?.25:2.2;light.color.set(night?0xe8efff:0xfffbf4);invalidate()}};
 }

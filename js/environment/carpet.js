@@ -4,7 +4,8 @@ import {doorTileColors,doorTileLimit,doorTileSize} from '../layout/door-tiles.js
 export function carpet(T){
 const paint=new T.DataTexture(new Uint8Array(surfaceGrid*surfaceGrid*4),surfaceGrid,surfaceGrid);
 paint.needsUpdate=true;
-const material=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,side:T.FrontSide,lights:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),officeBrightness:{value:1},colorA:{value:new T.Color("#505153")},colorB:{value:new T.Color("#626365")},tileColorA:{value:new T.Color(doorTileColors.tileA)},tileColorB:{value:new T.Color(doorTileColors.tileB)},tileOrigin:{value:new T.Vector2()},tileSize:{value:doorTileSize},surfacePaint:{value:paint},woodColor:{value:new T.Color(woodFallback)},tileRectCount:{value:0},tileRects:{value:Array.from({length:doorTileLimit},()=>new T.Vector4())},count:{value:0},regions:{value:Array.from({length:100},()=>new T.Vector4())},shaftCount:{value:0},shafts:{value:Array.from({length:20},()=>new T.Vector4())},hard:{value:0},edgeFade:{value:4},cornerCount:{value:0},corners:{value:Array.from({length:100},()=>new T.Vector4())},edgeCount:{value:0},edges:{value:Array.from({length:100},()=>new T.Vector4())},clip:{value:0},clipBounds:{value:new T.Vector4()},extent:{value:new T.Vector4(-7.5,-4,6,5.5)},tile:{value:c.carpetTile},origin:{value:new T.Vector2(c.carpetOrigin.x,c.carpetOrigin.z)}},vertexShader:`
+const groundData=new T.DataTexture(new Float32Array(4*3*2048),3,2048,T.RGBAFormat,T.FloatType);groundData.needsUpdate=true;
+const material=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,side:T.FrontSide,lights:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),groundData:{value:groundData},groundCount:{value:0},groundMode:{value:0},officeBrightness:{value:1},colorA:{value:new T.Color("#505153")},colorB:{value:new T.Color("#626365")},tileColorA:{value:new T.Color(doorTileColors.tileA)},tileColorB:{value:new T.Color(doorTileColors.tileB)},tileOrigin:{value:new T.Vector2()},tileSize:{value:doorTileSize},surfacePaint:{value:paint},woodColor:{value:new T.Color(woodFallback)},tileRectCount:{value:0},tileRects:{value:Array.from({length:doorTileLimit},()=>new T.Vector4())},count:{value:0},regions:{value:Array.from({length:100},()=>new T.Vector4())},shaftCount:{value:0},shafts:{value:Array.from({length:20},()=>new T.Vector4())},hard:{value:0},edgeFade:{value:4},cornerCount:{value:0},corners:{value:Array.from({length:100},()=>new T.Vector4())},edgeCount:{value:0},edges:{value:Array.from({length:100},()=>new T.Vector4())},clip:{value:0},clipBounds:{value:new T.Vector4()},extent:{value:new T.Vector4(-7.5,-4,6,5.5)},tile:{value:c.carpetTile},origin:{value:new T.Vector2(c.carpetOrigin.x,c.carpetOrigin.z)}},vertexShader:`
 #include <common>
 #include <shadowmap_pars_vertex>
 varying vec3 world;
@@ -23,7 +24,7 @@ void main(){
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 uniform float officeBrightness,officeFill;uniform vec4 lampBounds;uniform sampler2D lampTexture;varying vec3 world;uniform vec2 origin;uniform float tile;uniform vec4 extent,clipBounds;uniform float clip;uniform int count,edgeCount,cornerCount;uniform vec4 corners[100];uniform float hard,edgeFade;uniform vec4 edges[100];uniform vec4 regions[100];uniform vec3 colorA,colorB,tileColorA,tileColorB,woodColor;
-uniform sampler2D surfacePaint;
+uniform sampler2D surfacePaint,groundData;uniform int groundCount,groundMode;
 uniform float tileSize;uniform vec2 tileOrigin;
 uniform int tileRectCount,shaftCount;
 uniform vec4 shafts[20];
@@ -34,6 +35,13 @@ void main(){
     if(i>=shaftCount)break;
     vec4 hole=shafts[i];
     if(all(greaterThan(world.xz,hole.xy))&&all(lessThan(world.xz,hole.zw)))discard;
+  }
+  if(groundMode==1){
+    bool found=false;
+    for(int j=0;j<2048;j++){if(j>=groundCount)break;float y=(float(j)+.5)/2048.;vec4 r=texture2D(groundData,vec2(1./6.,y));if(all(greaterThanEqual(world.xz,r.xy))&&all(lessThan(world.xz,r.zw))){found=true;vec4 p=texture2D(groundData,vec2(.5,y));float m=texture2D(groundData,vec2(5./6.,y)).x;if(m<.5)break;vec2 q=(world.xz-p.xy)/p.zw,f=fract(q),cell=floor(q);float edge=min(min(f.x,1.-f.x),min(f.y,1.-f.y));float joint=smoothstep(.006,.006+max(.005,fwidth(edge)),edge);vec3 col=m<1.5?mix(colorA,colorB,mod(cell.x+cell.y,2.)):m<2.5?tileColorA:m<3.5?tileColorB:woodColor;col=m<1.5?col*(.82+.18*joint):m<3.5?mix(vec3(.115),col,joint):col*(1.+.025*sin(world.z*190.));gl_FragColor=vec4(col*floorLight*mix(.63,1.,getShadowMask()),1.);
+    #include <colorspace_fragment>
+    return;}}
+    if(!found)discard;
   }
   bool tiled=false;
   for(int i=0;i<${doorTileLimit};i++){

@@ -79,11 +79,32 @@ export function buildingSettings(value,count){
 }
 export function exteriorFloors(floors,settings){
  if(!settings)return floors;
- const {first,total}=buildingSettings(settings,floors.length);
- return Array.from({length:total},(_,i)=>{const level=i-first+1;const actual=floors.find(f=>f.level===level);return actual??{...floors[level<0?0:floors.length-1],level,objects:[],placeholder:true};});
+ const {first,total}=buildingSettings(settings,Math.max(...floors.map(f=>f.level))+1);
+ return Array.from({length:total},(_,i)=>{const level=i-first+1;const actual=floors.find(f=>f.level===level);return actual??{...floors.reduce((a,b)=>Math.abs(b.level-level)<Math.abs(a.level-level)?b:a),level,objects:[],placeholder:true};});
 }
 
 // Missing settings mean the configured floors start at 1F, without extra stories.
 export function displayBuildingSettings(floors,settings,city){
  return settings??{first:1,total:floors.length};
+}
+
+// Physical floors can be sparse; the lowest configured floor remains level zero.
+export function newFloorTargets(layout){
+ const floors=floorsOf(layout),first=layout.buildingSettings?.first??1,total=layout.buildingSettings?.total??floors.length;
+ if(floors.length>=floorLimit)return [];
+ return Array.from({length:Math.min(30,total+1)},(_,i)=>i+1).filter(n=>!floors.some(f=>f.level+first===n));
+}
+export function addConfiguredFloor(layout,target,sourceLevel,parts,overwrite=false){
+ const result=structuredClone(layout), floors=floorsOf(result), first=result.buildingSettings?.first??1;
+ const existing=floors.find(f=>f.level+first===target);
+ if(overwrite?!existing:!newFloorTargets(layout).includes(target))throw Error('目標樓層不可用');
+ if(overwrite&&sourceLevel===existing.level)throw Error('來源與目標不可相同');
+ const source=floors.find(f=>f.level===sourceLevel)??floors[0];
+ const next=overwrite&&sourceLevel!==null?structuredClone(existing):{objects:[],edges:[],floorCells:[...grid(source)],sky:source.sky,scenery:source.scenery,palette:structuredClone(source.palette),wallColor:source.wallColor,ceiling:{__empty:'tile'},ceilingRegions:[],groundRegions:[],departments:[]};
+ const groups={floor:['floorCells','floorBounds'],plan:['objects','edges'],ground:['groundRegions','floorSurface','tilePosition','carpetPosition'],ceiling:['ceiling','ceilingRegions','ceilingSize','ceilingPosition','ceilingGridColor'],areas:['departments']};
+ if(sourceLevel!==null)for(const [key,fields] of Object.entries(groups))if(parts[key])for(const field of fields){if(source[field]!==undefined)next[field]=structuredClone(source[field]);else delete next[field];}
+ const physical=floors.filter(f=>f!==existing).map(f=>({...f,level:f.level+first}));physical.push({...next,level:target});physical.sort((a,b)=>a.level-b.level);
+ const base=physical[0].level;const normalized=physical.map(f=>({...f,level:f.level-base}));
+ const draft={...normalized[0],id:result.id,name:result.name,schemaVersion:result.schemaVersion,verticals:result.verticals??[],otherFloors:normalized.slice(1),buildingSettings:{first:base,total:Math.max(result.buildingSettings?.total??floors.length,target)}};
+ return {layout:packFloors(draft),level:target-base};
 }

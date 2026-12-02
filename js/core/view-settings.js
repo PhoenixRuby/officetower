@@ -2,6 +2,10 @@ import {startupPreference,saveStartupPreference} from './startup-view.js';
 export function viewSettings(camera, readScene, applyScene) {
   const $=selector=>document.querySelector(selector);
   const dialog=$('#view-options');
+  const scroll=dialog.querySelector('.settings-scroll'), sections=[...scroll.querySelectorAll('[data-settings-section]')], nav=[...dialog.querySelectorAll('[data-settings-nav]')];
+  function syncNav(){if(!dialog.open||!scroll.clientHeight)return;let i=0;const top=scroll.getBoundingClientRect().top;sections.forEach((section,j)=>{if(section.getBoundingClientRect().top<=top+24)i=j});if(scroll.scrollHeight>scroll.clientHeight+2&&scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<=2)i=sections.length-1;nav.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));if(i===j)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current')});}
+  scroll.addEventListener('scroll',syncNav,{passive:true});nav.forEach((b,i)=>b.onclick=()=>scroll.scrollTo({top:scroll.scrollTop+sections[i].getBoundingClientRect().top-scroll.getBoundingClientRect().top,behavior:'smooth'}));
+  new ResizeObserver(syncNav).observe(scroll);
   const fields={
     height: [$('#height-setting'),$('#height-value'),value=>value+' cm','office-height'],
     sensitivity: [$('#sensitivity'),$('#sensitivity-value'),value=>'1:'+Math.round(1000/value),'office-sensitivity'],
@@ -43,10 +47,11 @@ export function viewSettings(camera, readScene, applyScene) {
       output.value=format(input.valueAsNumber);
     }
     selectFloorStyle(saved.floorStyle);
-    dialog.showModal();
+    dialog.showModal();scroll.scrollTop=0;syncNav();dialog.dispatchEvent(new Event("settings-open"));
   };
 
-  $('#save-options').onclick=()=>{
+  $('#save-options').onclick=async()=>{
+    try{await dialog.saveFileSettings?.()}catch(e){$('#settings-file-msg').textContent=e.message;return}
     const values=Object.fromEntries(Object.entries(fields).map(([key,[input]])=>[key,input.valueAsNumber]));
     camera.setSettings(values);
     saveStartupPreference(localStorage,startupMode);

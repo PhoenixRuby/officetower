@@ -37,8 +37,8 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   for(const f of stories){
     const y=(f.level-active)*storyHeight, top=y+storyHeight, group=new T.Group(), roofs=new T.Group();
     for(const [x,z,X,Z] of f.regions)box(group,slab,(x+X)/2,y-structure/2,(z+Z)/2,X-x,structure,Z-z);
-    const facade=buildingBody(T,f.regions,night,storyHeight,f.level===active,null,0,f.level);facade.position.y=y;group.add(facade);facades.push(facade);
-    if(f.level===active){
+    const facade=buildingBody(T,f.regions,night,storyHeight,!f.placeholder,null,0,f.level);facade.position.y=y;group.add(facade);facades.push(facade);
+    if(!f.placeholder){
       for(const run of f.perimeter)for(const s of facadeSections(run,f.edges??[])){
         const len=s.b-s.a,mid=(s.a+s.b)/2;
         const x=s.horizontal?mid:s.at,z=s.horizontal?s.at:mid;
@@ -68,7 +68,7 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
       box(roofs,cap,v.x,top+1.77,v.z,v.width+.14,.14,v.depth+.14);
     }
     full.add(group);group.add(roofs);
-    if(f.level<active){const copy=group.clone();copy.children.at(-1).visible=false;cutaway.add(copy);}
+    if(f.level<active){const copy=group.clone();copy.children.at(-1).visible=false;if(!f.placeholder){const fallback=buildingBody(T,f.regions,night,storyHeight,false,null,0,f.level);fallback.position.y=y;facades.push(fallback);copy.clear();for(const child of group.children)if(child.material===slab)copy.add(child.clone());copy.add(fallback);}cutaway.add(copy);}
     else if(f.level===active){
       // The active floor's structural band belongs to both exterior and cutaway.
       // Do not clone its infill walls or roof into the interior overview.
