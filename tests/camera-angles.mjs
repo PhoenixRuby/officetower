@@ -83,3 +83,19 @@ controls.setExteriorView(true);assert.ok(camera.position.distanceTo(exteriorSave
 const reloadedCamera=new T.PerspectiveCamera();const reloaded=cameraController(T,reloadedCamera,element());reloaded.setOverviewBuilding(true);reloaded.setExteriorView(true);assert.ok(reloadedCamera.position.distanceTo(exteriorSaved)<1e-8);
 assert.equal(reloaded.clearPreset('exterior'),true);assert.equal(reloaded.hasPreset('exterior'),false);assert.equal(reloaded.hasPreset('overview'),true);
 console.log('Independent camera presets and reload passed');
+controls.setMode('walk');controls.setObstacles([]);controls.reset();
+const press=(type,code,key)=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code,key}));
+assert.equal(controls.getSettings().runMode,'double');press('keydown','KeyW','Process');controls.tick(.05);press('keyup','KeyW','Process');press('keydown','KeyW','Process');controls.tick(.05);assert.equal(controls.running,true);press('keyup','KeyW','Process');controls.tick(.05);assert.equal(controls.running,false);controls.setSettings({...controls.getSettings(),runMode:'shift'});
+const start=controls.player;press('keydown','KeyW','w');controls.tick(.05);const walkDist=Math.hypot(controls.player.x-start.x,controls.player.z-start.z);press('keydown','ShiftLeft','Shift');const beforeRun=controls.player;controls.tick(.05);const runDist=Math.hypot(controls.player.x-beforeRun.x,controls.player.z-beforeRun.z);assert.ok(walkDist>0);assert.ok(Math.abs(runDist/walkDist-1.8)<.001);assert.equal(controls.running,true);press('keyup','ShiftLeft','Shift');controls.tick(.05);assert.equal(controls.running,false);press('keyup','KeyW','w');console.log('Shift running passed');
+// Mouse look must not translate the player; modifier snapshot repairs missed Shift release.
+const mouse=(shiftKey=false)=>document.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:25,movementY:0,shiftKey}));
+document.pointerLockElement=canvas;document.dispatchEvent(new Event('pointerlockchange'));
+const still=controls.player;mouse();controls.tick(.05);assert.equal(controls.player.x,still.x);assert.equal(controls.player.z,still.z);
+press('keydown','KeyW','w');press('keydown','ShiftLeft','Shift');controls.tick(.05);assert.equal(controls.running,true);mouse(false);controls.tick(.05);assert.equal(controls.running,false);press('keyup','KeyW','w');
+const stopped=controls.player;mouse();controls.tick(.05);assert.equal(controls.player.x,stopped.x);assert.equal(controls.player.z,stopped.z);
+press('keydown','KeyW','w');document.pointerLockElement=null;document.dispatchEvent(new Event('pointerlockchange'));const unlocked=controls.player;controls.tick(.05);assert.equal(controls.player.x,unlocked.x);assert.equal(controls.player.z,unlocked.z);
+console.log('Mouse look, missed Shift release and pointer-lock reset passed');
+
+assert.equal(controls.paused,true);assert.equal(document.querySelector("#standby").hidden,false);
+press("keydown","Escape","Escape");assert.equal(controls.paused,false);assert.equal(document.querySelector("#standby").hidden,true);
+console.log("First pointer unlock enters standby; next Escape resumes passed");

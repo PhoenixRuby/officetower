@@ -15,12 +15,13 @@ export function windowExposure(windows,x,z){
 
 export function sceneryBackground(T) {
   let windows=[], overview=true, viewer=null;
+  const rows=new Uint8Array(128*4);const skyMask=new T.DataTexture(rows,1,128,T.RGBAFormat);skyMask.minFilter=skyMask.magFilter=T.LinearFilter;skyMask.needsUpdate=true;
   const material=new T.ShaderMaterial({
     depthTest:false,depthWrite:false,fog:false,
     uniforms:{
       inverseProjection:{value:new T.Matrix4()},
       cameraWorld:{value:new T.Matrix4()},
-      context:{value:0},preset:{value:0},night:{value:0},strength:{value:.6},cityVisibility:{value:0},
+      context:{value:0},preset:{value:0},night:{value:0},windowLight:{value:0},skyMask:{value:skyMask},strength:{value:.6},cityVisibility:{value:0},
       districtOrigin:{value:new T.Vector2()},blockWidth:{value:52},altitude:{value:0}
     },
     vertexShader:`
@@ -35,6 +36,8 @@ export function sceneryBackground(T) {
       uniform mat4 inverseProjection,cameraWorld;
       uniform int preset;
       uniform float context;
+      uniform sampler2D skyMask;
+      uniform float windowLight;
       uniform float night,strength,cityVisibility,blockWidth,altitude;
       uniform vec2 districtOrigin;
       const float streetLevel=${cityStreetLevel}.0;
@@ -178,7 +181,7 @@ export function sceneryBackground(T) {
             float nightRow=(hit.y-streetLevel)*.345;
             float nightCol=(hit.x+hit.z)*.295;
             float nightWindows=step(.44,fract(nightRow))*step(.31,fract(nightCol));
-            wall=mix(wall,vec3(1.,.68,.30),night*nightWindows*step(.80,rand(floor(nightRow)*13.+floor(nightCol)+id))*.85);buildingColor=mix(wall,mix(vec3(.71,.71,.65),vec3(.59,.61,.59),rim),roofFace);
+            wall=mix(wall,vec3(1.,.68,.30),windowLight*nightWindows*step(.80,rand(floor(nightRow)*13.+floor(nightCol)+id))*.85);buildingColor=mix(wall,mix(vec3(.71,.71,.65),vec3(.59,.61,.59),rim),roofFace);
           }
         }
         buildingColor=mix(buildingColor,buildingColor*vec3(.25,.37,.54),night);
@@ -199,12 +202,13 @@ export function sceneryBackground(T) {
         vec4 ray=inverseProjection*vec4(screen,1.,1.);
         vec3 direction=normalize(mat3(cameraWorld)*ray.xyz);
         float x=fract(atan(direction.z,direction.x)/6.2831853+.5), y=direction.y;
-        vec3 sky=mix(vec3(.60,.76,.88),vec3(.012,.045,.135),night);
-        vec3 haze=mix(vec3(.86,.91,.92),vec3(.025,.038,.085),night);
-        vec3 ground=mix(vec3(.82,.85,.85),vec3(.075,.097,.145),night);
+        float skyNight=texture2D(skyMask,vec2(.5,clamp(screen.y*.5+.5,0.,1.))).r;
+        vec3 sky=mix(vec3(.60,.76,.88),vec3(.012,.045,.135),skyNight);
+        vec3 haze=mix(vec3(.86,.91,.92),vec3(.025,.038,.085),skyNight);
+        vec3 ground=mix(vec3(.82,.85,.85),vec3(.075,.097,.145),skyNight);
         vec3 color=mix(haze,sky,smoothstep(-.015,.68,y));
         color=mix(color,ground,smoothstep(.02,.57,-y));
-        if(preset==0){if(context<.5)color=city(color,direction);else {float band=exp(-pow((y-.025)*15.,2.));color=mix(color,vec3(.32,.12,.15),night*band*.42);}}
+        if(preset==0){if(context<.5)color=city(color,direction);else {float band=exp(-pow((y-.025)*15.,2.));color=mix(color,vec3(.32,.12,.15),skyNight*band*.42);}}
         else color=mountain(color,x,y);
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
@@ -236,6 +240,7 @@ export function sceneryBackground(T) {
         material.uniforms.blockWidth.value=Math.max(52,Math.max(bounds.maxX-bounds.minX,bounds.maxZ-bounds.minZ)+31);
       }
     },
+    blend(t,l=t,values){material.uniforms.night.value=t;material.uniforms.windowLight.value=l;for(let i=0;i<128;i++){rows[i*4]=Math.round(255*(values?.[i]??t));rows[i*4+3]=255;}skyMask.needsUpdate=true;},
     setContext(active){material.uniforms.context.value=Number(active)},
     setOverview(active){overview=active;material.uniforms.strength.value=active?.48:.88},
     setViewer(position){viewer=position}

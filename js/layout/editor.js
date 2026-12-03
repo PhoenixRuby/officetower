@@ -12,7 +12,7 @@ import {meetingDoorPose,meetingFrameWidth} from './meeting-door.js?v=63.2.28';
 import {carpetPosition,anchorCarpet} from './carpet-position.js';
 import {paintSurface,surfaceCell,surfaceEntries,surfaceGrid,surfaceOrigin,surfaceSize,woodFallback} from './floor-surface.js';
 import {normalizeScenery} from "../environment/scenery.js";
-import {newFloorTargets,addConfiguredFloor,buildingSettings,editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=63.2.63';
+import {newFloorTargets,addConfiguredFloor,buildingSettings,editFloor,floorLimit,floorsOf,overlapsVertical,packFloors,verticalAt,verticalFits,verticalInRect,verticalLimit,verticalRect,verticalTypes} from './levels.js?v=63.2.65';
 import {doorTileColors,doorTileDepth,doorTileRects,doorTileSize} from './door-tiles.js';
 import {zoomPlan} from './plan-viewport.js';
 import {doorDimensions} from './door-dimensions.js';
@@ -20,11 +20,32 @@ import {config as c} from '../config.js';
 import {grid,rect as floorRect,neighbors,connected,bounds,covers} from "./floor-grid.js";
 import {decorateToolbar} from "./toolbar.js?v=46";
 import {autoCeiling} from "./ceiling-layout.js";
-import {ceilingObstacleRects,clippedCeilingCells,ceilingKind,ceilingGridColor,defaultCeilingGridColor} from '../environment/ceiling.js?v=63.2.63';
+import {ceilingObstacleRects,clippedCeilingCells,ceilingKind,ceilingGridColor,defaultCeilingGridColor} from '../environment/ceiling.js?v=63.2.65';
 import {isDirectional,ends,joinedEnds,snapEdge,hitEdge,overlap,windowParts,exteriorSide,cutsFloor,flipBoundary,rotateBoundary} from './edges.js';
-import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=63.2.63';
-export async function editor(apply,openSeat,initHomeLogo,viewPlaceholder,showDepartments){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;const planCeilingCells=()=>draft.ceilingRegions?regionCells(draft.ceilingRegions,effectiveFootprint(draft),draft.edges,draft.otherFloors?.some(f=>f.level>draft.level)?(draft.verticals??[]).map(verticalRect):[],clippedCeilingCells):clippedCeilingCells(draft.edges,draft.ceilingPosition,draft.ceilingSize,effectiveFootprint(draft),draft.otherFloors?.some(f=>f.level>draft.level)?(draft.verticals??[]).map(verticalRect):[]);let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??'';$('#layout-name').value=current?.name??''}const sceneFloor=$('#scene-floor');
+import {point,rects,valid,snap,limits,equipmentSizes} from './geometry.js';import {uid,validate,all,save,remove,download} from '../storage/layouts.js?v=63.2.65';
+export async function editor(apply,openSeat,initHomeLogo,viewPlaceholder,showDepartments,setSkyBlend){const $=s=>document.querySelector(s),dlg=$('#editor'),cv=$('#plan'),ctx=cv.getContext('2d');let current=null,draft,selected,undo=[],redo=[],drag=null,scale=48,ox=0,oy=0;const copy=structuredClone;const planCeilingCells=()=>draft.ceilingRegions?regionCells(draft.ceilingRegions,effectiveFootprint(draft),draft.edges,draft.otherFloors?.some(f=>f.level>draft.level)?(draft.verticals??[]).map(verticalRect):[],clippedCeilingCells):clippedCeilingCells(draft.edges,draft.ceilingPosition,draft.ceilingSize,effectiveFootprint(draft),draft.otherFloors?.some(f=>f.level>draft.level)?(draft.verticals??[]).map(verticalRect):[]);let records=[];const msg=t=>$('#editor-msg').textContent=t;async function refresh(){records=await all();$('#layouts').replaceChildren(...records.map(r=>new Option(r.name,r.id)));$('#layouts').value=current?.id??'';$('#layout-name').value=current?.name??''}const sceneFloor=$('#scene-floor');
 let activeFloor=0;
+let skyMode='auto';try{skyMode=localStorage.getItem('office-sky-mode')||'auto'}catch{}
+const localBlend=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;return h<5||h>=19?1:h<7?(7-h)/2:h<17?0:(h-17)/2};
+const localSky=()=>localBlend()>=.5?'night':'day';
+const blendTarget=()=>skyMode==='auto'?localBlend():Number(skyMode==='night');
+const skyMenu=$('#sky-menu'),skyButton=$('#day-night');
+const skyControl=skyButton.closest('.sky-control');
+let hoverTimer,hoverOpened=false,hoverBlocked=false;
+const skyLocked=()=>document.body.classList.contains('sky-transition-ui');
+function closeSky(){clearTimeout(hoverTimer);skyMenu.hidden=true;hoverOpened=false;skyButton.setAttribute('aria-expanded','false')}
+function openSky(hover=false){if(skyLocked())return;clearTimeout(hoverTimer);skyMenu.hidden=false;hoverOpened=hover;skyButton.setAttribute('aria-expanded','true')}
+skyControl.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!hoverBlocked)openSky(true)});
+skyControl.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hoverBlocked=false;clearTimeout(hoverTimer);hoverTimer=setTimeout(closeSky,200)}});
+skyButton.onclick=()=>{if(skyLocked())return;if(skyMenu.hidden)openSky();else if(hoverOpened)hoverOpened=false;else{closeSky();hoverBlocked=true}};
+document.addEventListener('click',e=>{if(!e.target.closest('.sky-control'))closeSky()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSky()});
+new MutationObserver(()=>{if(skyLocked()){closeSky();hoverBlocked=true}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+function syncSkyUI(sky){document.body.classList.toggle('night-theme',sky==='night');const icon=$('#sky-icon');icon.replaceChildren(skyMenu.querySelector(`[data-sky-mode="${skyMode==='auto'?'auto':sky}"] svg`).cloneNode(true));icon.classList.remove('auto-sky');$('#sky-label').textContent=skyMode==='auto'?'自動':sky==='night'?'晚上':'白天';for(const b of skyMenu.querySelectorAll('[data-sky-mode]'))b.setAttribute('aria-pressed',String(b.dataset.skyMode===skyMode));}
+async function changeSky(mode){if(!current)return;skyMode=mode;try{localStorage.setItem('office-sky-mode',mode)}catch{}const sky=mode==='auto'?localSky():mode;current.sky=sky;for(const f of current.upperFloors??[])f.sky=sky;setSkyBlend?.(blendTarget(),false,()=>syncSkyUI(sky));await save(current)}
+for(const b of skyMenu.querySelectorAll('[data-sky-mode]'))b.onclick=()=>{closeSky();changeSky(b.dataset.skyMode)};
+function checkSky(){if(current&&skyMode==='auto'&&!document.querySelector('dialog[open]')){const sky=localSky();current.sky=sky;for(const f of current.upperFloors??[])f.sky=sky;setSkyBlend?.(blendTarget(),true,()=>syncSkyUI(sky));}}
+setInterval(checkSky,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSky()});
 function showFloor(level,arrival,openRegions=false,preserveCamera=false){
   const floors=floorsOf(current), floor=floors.find(f=>f.level===level)??floors[0];
   activeFloor=floor.level;
@@ -33,13 +54,14 @@ function showFloor(level,arrival,openRegions=false,preserveCamera=false){
   const first=current.buildingSettings?.first??1,total=current.buildingSettings?.total??floors.length;
   $('#scene-level').hidden=false;
   const nav=$('#floor-nav');nav.replaceChildren();$('#scene-level').querySelector('.department-nav')?.remove();for(let n=total;n>=1;n--){const level=n-first,b=document.createElement('button');b.textContent=`${n}F`;b.setAttribute('aria-pressed',String(level===activeFloor));const configured=floors.some(f=>f.level===level);b.dataset.configured=String(configured);b.title=configured?'已配置樓層':'未配置樓層';b.disabled=!configured;if(configured)b.onclick=()=>showFloor(level,undefined,true);nav.append(b)}
-  document.body.classList.toggle('night-theme',floor.sky==='night');$('#sky-icon').textContent=floor.sky==='night'?'☾':'☀';$('#sky-label').textContent=floor.sky==='night'?'晚上':'白天';
-  $('#day-night').onclick=async()=>{const sky=floor.sky==='night'?'day':'night';current.sky=sky;for(const f of current.upperFloors??[])f.sky=sky;showFloor(activeFloor);await save(current)};
+  if(['auto','day','night'].includes(skyMode)){const sky=skyMode==='auto'?localSky():skyMode;current.sky=sky;for(const f of current.upperFloors??[])f.sky=sky;for(const f of floors)f.sky=sky;}
+  syncSkyUI(floor.sky);
   const target=activeFloor===0?current:current.upperFloors.find(f=>f.level===activeFloor);Object.assign(target,normalizeLighting(target));Object.assign(floor,normalizeLighting(target));
   const toggleLight=async(id,value,type)=>{for(const c of target.lightCircuits)if((id===null&&(!type||circuitType(c)===type))||c.id===id)c.on=value??!c.on;target.lightsOff=target.lightCircuits.every(c=>!c.on);showFloor(activeFloor,undefined,true,true);await save(current)};
 
   apply(floor.objects,floor.edges,floor,{floors,buildingSettings:current.buildingSettings,level:activeFloor,verticals:current.verticals??[],arrival,
     travel:showFloor,toggleLight,preserveCamera});
+  setSkyBlend?.(blendTarget(),false,()=>syncSkyUI(floor.sky));
   showDepartments?.([],{});if(true){floor.departments??=[];
     const host=$('#scene-level'),anchor=[...nav.children].find(b=>b.getAttribute('aria-pressed')==='true');
     const panel=document.createElement('div');panel.className='department-nav';

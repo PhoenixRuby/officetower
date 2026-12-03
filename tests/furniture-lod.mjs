@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three.module.js';
+import {furnitureLOD} from '../js/core/furniture-lod.js';
+const lod=furnitureLOD(T), root=new T.Group(), camera=new T.PerspectiveCamera(55);const tiny=new T.Mesh(new T.BoxGeometry(.01,.01,.01),new T.MeshBasicMaterial());const large=new T.Mesh(new T.BoxGeometry(1,1,1),tiny.material);root.add(tiny,large);camera.position.z=30;lod.update([root],camera,600);assert.equal(tiny.layers.test(camera.layers),false);assert.equal(large.layers.test(camera.layers),true);assert.equal(tiny.visible,true);assert.equal(lod.stats().hiddenMeshes,1);camera.position.z=1;lod.update([root],camera,600);assert.equal(tiny.layers.test(camera.layers),true);assert.equal(lod.stats().hiddenMeshes,0);console.log('LOD detail filtering passed');

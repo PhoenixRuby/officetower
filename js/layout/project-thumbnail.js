@@ -1,6 +1,6 @@
 import {effectiveFootprint} from './building-footprint.js';
 import {equipmentSizes} from './geometry.js';
-import {floorsOf,verticalRect} from './levels.js?v=63.2.63';
+import {floorsOf,verticalRect} from './levels.js?v=63.2.65';
 import {carpetPosition} from './carpet-position.js';
 export function projectThumbnail(record, canvas=document.createElement('canvas')) {
  const f=floorsOf(record)[0], regions=effectiveFootprint(f), edges=f.edges??[];
