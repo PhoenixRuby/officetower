@@ -2,15 +2,16 @@ export function monitorSettings(part = {}) {
   const stand = ['fixed','lift','arm'].includes(part.stand) ? part.stand : 'fixed';
   return {
     stand,
+    base: ["square","round","y"].includes(part.base)?part.base:"square",
     orientation: part.orientation === 'portrait' ? 'portrait' : 'landscape',
     height: stand === 'fixed' || !Number.isFinite(part.height) ? 0 : Math.max(0,Math.min(.18,part.height))
   };
 }
 
 export function buildMonitor(T, group, kind, part, box) {
-  const {stand,orientation,height} = monitorSettings(part);
+  const {stand,orientation,height,base} = monitorSettings(part);
   const dark=0x30363c, metal=0x818990;
-  const wide=(kind==='monitor24'?24:32)*.0254*16/Math.sqrt(337), short=wide*9/16;
+  const wide=Number(kind.slice(7))*.0254*16/Math.sqrt(337), short=wide*9/16;
   const y=Math.max(.23+short/2,orientation==='portrait'?wide/2+.065:0)+height;
   const b=(...args)=>box(group,...args);
   const panel=new T.Group();
@@ -36,12 +37,12 @@ export function buildMonitor(T, group, kind, part, box) {
     b(0,y-.082,-.075,.053,.030,.071,dark);
     b(0,y-.026,-.074,.053,.131,.033,metal);
   } else {
-    b(0,.012,0,wide*.42,.024,.22,dark);
+    if(base==='round'){const m=new T.Mesh(new T.CylinderGeometry(.11,.11,.024,32),new T.MeshStandardMaterial({color:dark}));m.position.y=.012;group.add(m);}else if(base==='y'){for(const a of [0,2*Math.PI/3,4*Math.PI/3]){const leg=b(Math.sin(a)*.075,.012,Math.cos(a)*.075,.035,.024,.15,dark);leg.rotation.y=a;}}else b(0,.012,0,wide*.42,.024,.22,dark);
     if(stand==='lift') {
       b(0,.125,-.078,.065,.23,.065,dark);
       b(0,y/2,-.073,.031,y,.033,metal);
       b(0,y,-.061,.066,.042,.041,dark);
     } else b(0,y/2,-.058,.045,y,.050,dark);
   }
-  group.userData.monitorConfig = [stand,orientation,height];
+  group.userData.monitorConfig = [stand,orientation,height,base];
 }

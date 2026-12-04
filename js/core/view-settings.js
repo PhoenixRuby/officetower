@@ -1,4 +1,4 @@
-import {createAvatar} from "../models/avatar.js?v=63.2.78";
+import {createAvatar} from "../models/avatar.js?v=63.2.80";
 import {startupPreference,saveStartupPreference} from './startup-view.js';
 export function viewSettings(camera, readScene, applyScene,T) {
   const $=selector=>document.querySelector(selector);

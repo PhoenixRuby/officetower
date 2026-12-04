@@ -1,6 +1,6 @@
 export const socketCount = 4;
 export const isStrip = kind => kind === 'stripMaster' || kind === 'stripIndividual';
-export const isMonitor = kind => kind === 'monitor24' || kind === 'monitor32';
+export const isMonitor = kind => ['monitor24','monitor27','monitor32'].includes(kind);
 
 export function wiringDevices(parts = {}) {
   const devices = Object.entries(parts).filter(([, part]) => part && !part.hidden);
