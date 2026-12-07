@@ -1,170 +1,33 @@
+import {wireRoute} from './wire-route.js';
 import {accessoryTypes} from '../models/seat-accessories.js';
-import {connectPower, devicePowered, isStrip, normalizeWiring, socketCount, socketOn, toggleSocket, wiringDevices} from './seat-wiring.js';
-
-export function wiringControls(host, draft, render, moveSurface, duplicate, selectPart) {
-  const panel = document.createElement('details');
-  panel.innerHTML = `<summary>電源與訊號接線</summary>
-    <div class="wiring-workspace">
-      <section class="wiring-power">
-        <h3>電源接線</h3>
-        <label class="wiring-field">用電設備 <select data-wire-device></select></label>
-        <small class="wiring-legend">點選插孔進行對接，綠點表示開關已開啟。</small>
-        <div class="wiring-sockets" data-wire-sockets aria-label="延長線插座"></div>
-        <output data-wire-status aria-live="polite"></output>
-        <div class="layoutbar wiring-actions">
-          <button data-wire-connect>接上插頭</button><button data-wire-remove>拔下插頭</button>
-        </div>
-      </section>
-      <div class="wiring-secondary">
-        <section>
-          <h3>HDMI 訊號</h3>
-          <label class="wiring-field">筆電輸出至 <select data-wire-hdmi></select></label>
-        </section>
-        <section>
-          <h3>延長線開關</h3>
-          <label class="wiring-field">延長線 <select data-wire-strip></select></label>
-          <div class="layoutbar"><span data-wire-switches></span><button data-wire-surface></button></div>
-        </section>
-      </div>
-    </div>`;
-  host.replaceChildren(panel);
-  const find = name => panel.querySelector(`[data-wire-${name}]`);
-  const device = find('device'), sockets = find('sockets'), hdmi = find('hdmi'), strip = find('strip');
-  const status = find('status'), switches = find('switches'), surface = find('surface');
-  const insert = find('connect'), remove = find('remove'), copy = host.closest('#seat-panel').querySelector('[data-wire-duplicate]');
-  const parts = () => draft.parts ?? {};
-  let selected, key, message = '', chosen = null, previousDevice, previousLink;
-  function options(select, values, preferred = select.value) {
-    select.replaceChildren(...values.map(([id, label, disabled]) => {
-      const option = new Option(label, id);
-      option.disabled = !!disabled;
-      return option;
-    }));
-    if ([...select.options].some(option => option.value === preferred && !option.disabled)) select.value = preferred;
-    else select.selectedIndex = [...select.options].findIndex(option => !option.disabled);
-  }
-  function refresh(nextSelected) {
-    const {strips, monitors, laptop} = wiringDevices(parts());
-    const state = draft.wiring = normalizeWiring(draft.wiring, parts());
-    const nextKey = JSON.stringify([strips, monitors, laptop, state, nextSelected, strip.value, device.value, chosen,
-      strips.map(id => parts()[id].surface), message]);
-    if (nextKey === key) return;
-    key = nextKey;
-    const label = id => id === 'laptop' ? '筆電' :
-      `${accessoryTypes[parts()[id].kind]} ${[...strips, ...monitors].filter(k => parts()[k].kind === parts()[id].kind).indexOf(id) + 1}`;
-    const devices = [...(laptop ? ['laptop'] : []), ...monitors];
-    if (nextSelected !== selected) {
-      if (devices.includes(nextSelected)) device.value = nextSelected;
-      if (strips.includes(nextSelected)) strip.value = nextSelected;
-    }
-    options(device, devices.map(id => [id, label(id)]), devices.includes(nextSelected) && nextSelected !== selected ? nextSelected : device.value);
-    options(strip, strips.map(id => [id, label(id)]), strips.includes(nextSelected) && nextSelected !== selected ? nextSelected : strip.value);
-    selected = nextSelected;
-    const current = state.power.find(link => link.device === device.value);
-    const linked = current ? JSON.stringify([current.strip,current.socket]) : null;
-    if(previousDevice!==device.value || previousLink!==linked) chosen=linked;
-    previousDevice=device.value;
-    previousLink=linked;
-    const available = new Set();
-    const focusedJack=document.activeElement?.dataset.wireJack;
-    sockets.replaceChildren(...strips.map(id=>{
-      const row=document.createElement('div');
-      row.className='wiring-strip';
-      const name=document.createElement('span');
-      name.className='wiring-strip-title';
-      name.textContent=`${label(id)} · ${parts()[id].surface==='under'?'桌下':'桌上'}`;
-      const jacks=document.createElement('div');
-      jacks.className='wiring-jacks';
-      for(let i=0;i<socketCount;i++){
-        const value=JSON.stringify([id,i]);
-        const occupied=state.power.find(link=>link.strip===id && link.socket===i);
-        const on=socketOn(state,parts(),id,i);
-        const jack=document.createElement('button');
-        jack.type='button';
-        jack.dataset.wireJack=value;
-        jack.dataset.live=String(on);
-        jack.disabled=!device.value || !!occupied && occupied.device!==device.value;
-        if(!jack.disabled)available.add(value);
-        jack.setAttribute('aria-pressed',String(chosen===value));
-        const stateLabel=occupied ? label(occupied.device) : '空置';
-        jack.setAttribute('aria-label',`${label(id)} 第 ${i+1} 孔，${stateLabel}，${on?'開啟':'關閉'}`);
-        jack.innerHTML='<span class="wiring-jack-face" aria-hidden="true"></span><span></span><small></small>';
-        jack.children[1].textContent=`第 ${i+1} 孔`;
-        jack.children[2].textContent=stateLabel;
-        jack.onclick=()=>{chosen=value;update()};
-        jacks.append(jack);
-      }
-      row.append(name,jacks);
-      return row;
-    }));
-    if(!available.has(chosen)) chosen=null;
-    if(focusedJack) [...sockets.querySelectorAll('[data-wire-jack]')]
-      .find(jack=>jack.dataset.wireJack===focusedJack && !jack.disabled)?.focus({preventScroll:true});
-    if(!strips.length) sockets.textContent='請先加入延長線。';
-    options(hdmi, [['', '未連接 HDMI'], ...monitors.map(id => [id, label(id)])], state.hdmi ?? '');
-    hdmi.disabled = !laptop || !monitors.length;
-    insert.disabled = !device.value || !chosen || chosen===linked;
-    remove.disabled = !current;
-    const powered = devicePowered(state, parts(), device.value);
-    const powerStatus = device.value === 'laptop' ? powered ? '充電中' : '電池供電' :
-      device.value ? !powered ? '螢幕無電源' : state.hdmi === device.value ? '螢幕有電源及 HDMI 訊號' : '螢幕有電源，無 HDMI 訊號' : '';
-    status.value = message || (current ? `已接至 ${label(current.strip)} 第 ${current.socket+1} 孔 · ${powerStatus}` :
-      device.value ? `插頭未接 · ${powerStatus}` : '');
-    switches.replaceChildren();
-    if (strip.value) {
-      const id = strip.value;
-      const master = parts()[id].kind === 'stripMaster';
-      for (let i = 0; i < (master ? 1 : socketCount); i++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        const on = socketOn(state, parts(), id, i);
-        button.textContent = `${master ? '總開關' : '插座 ' + (i + 1)} ${on ? '開' : '關'}`;
-        button.setAttribute('aria-pressed', String(on));
-        button.onclick = () => {
-          toggleSocket(draft.wiring, parts(), id, i);
-          message = '';
-          render();
-        };
-        switches.append(button);
-      }
-      surface.textContent = parts()[id].surface === 'under' ? '移到桌上' : '移到桌下';
-    }
-    surface.hidden = !strip.value;
-    copy.disabled = !Object.hasOwn(accessoryTypes, parts()[selected]?.kind);
-  }
-  function update() {
-    message = '';
-    key = undefined;
-    render();
-  }
-  device.onchange = () => { selectPart(device.value); update(); };
-  strip.onchange = () => { selectPart(strip.value); update(); };
-  insert.onclick = () => {
-    if(!chosen)return;
-    const [id, index] = JSON.parse(chosen);
-    message = connectPower(draft.wiring, parts(), device.value, id, index) ? '' : '此插座已被占用，請選擇空孔。';
-    render();
-  };
-  remove.onclick = () => {
-    draft.wiring.power = draft.wiring.power.filter(link => link.device !== device.value);
-    update();
-  };
-  hdmi.onchange = () => { draft.wiring.hdmi = hdmi.value || null; update(); };
-  surface.onclick = () => {
-    if (isStrip(parts()[strip.value]?.kind)) message = moveSurface(strip.value) ? '' : '這一層找不到可放置的位置';
-    render();
-  };
-  copy.onclick = () => {
-    host.closest('#seat-panel').querySelector('[data-seat-feedback]').value =
-      duplicate(selected) ? '' : '這一層找不到可放置的位置';
-    render();
-  };
-  return {
-    refresh,
-    toggle(id, index) {
-      toggleSocket(draft.wiring, parts(), id, index);
-      panel.open = true;
-      update();
-    }
-  };
+import {connectPower, devicePowered, normalizeWiring, socketCount, socketOn, toggleSocket, wiringDevices} from './seat-wiring.js';
+export function wiringControls(host,draft,render,moveSurface,duplicate,selectPart,setOutlet){
+ const panel=document.createElement('details');panel.innerHTML='<summary>電源與訊號接線</summary><div class="visual-wiring"><div data-diagram></div><output aria-live="polite"></output></div>';host.replaceChildren(panel);
+ const diagram=panel.querySelector('[data-diagram]'),status=panel.querySelector('output'),copy=host.closest('#seat-panel').querySelector('[data-wire-duplicate]');
+ let pointer=null,chosenSignal=null,chosen=null,chosenStrip=null,selected,key,message='',editingName=null;const parts=()=>draft.parts??{};
+ const update=()=>{key=undefined;render()};
+ function refresh(nextSelected){selected=nextSelected;const p=parts(),{strips,monitors,laptop}=wiringDevices(p),state=draft.wiring=normalizeWiring(draft.wiring,p,draft.outletTypes);const k=JSON.stringify([p,state,chosen,chosenStrip,chosenSignal,message,selected,draft.outletTypes,editingName]);if(k===key)return;key=k;
+ const label=id=>p[id]?.name||(id==='laptop'?'筆電':`${accessoryTypes[p[id].kind]} ${[...strips,...monitors].filter(x=>p[x].kind===p[id].kind).indexOf(id)+1}`);
+ const devices=[...(laptop?['laptop']:[]),...monitors];const peripherals=Object.keys(p).filter(id=>!p[id].hidden&&['mouse','mechanical','membrane','keypad'].includes(p[id].kind));if(chosen&&!devices.includes(chosen))chosen=null;
+ diagram.replaceChildren();const board=document.createElement('div');board.className='wire-board';diagram.append(board);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('wire-lines');board.append(svg);
+ const row=document.createElement('div');row.className='wire-devices';board.append(row);const ends=new Map(),jacks=new Map(),signals=new Map(),wallJacks=new Map(),stripEnds=new Map();
+ function button(parent,text,action,cls=''){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=action;parent.append(b);return b;}
+ for(const id of devices){const tile=document.createElement('div');tile.className='wire-device';tile.classList.toggle('wire-selected',selected===id);tile.tabIndex=0;tile.onclick=e=>{if(!e.target.closest('button,input,select'))selectPart(id)};tile.onkeydown=e=>{if(e.target===tile&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectPart(id)}};row.append(tile);const icon=document.createElement('span');icon.className='wire-device-icon '+(id==='laptop'?'laptop':'monitor');icon.textContent=id==='laptop'?'':p[id].kind.replace('monitor','');tile.append(icon);tile.title=label(id);if(p[id]?.name){const name=document.createElement('strong');name.textContent=p[id].name;tile.append(name)}const b=button(tile,'⚡',()=>{chosenSignal=null;chosenStrip=null;chosen=chosen===id?null:id;message='';update()},'wire-port');b.setAttribute('aria-pressed',String(chosen===id));b.title='電源接頭';b.setAttribute('aria-label',label(id)+' 電源');ends.set(id,b);if(id!=='laptop'){const h=button(tile,'HDMI',()=>{if(chosenSignal==='laptop'){draft.wiring.hdmi=id;chosenSignal=null}else{chosenSignal=id;chosen=chosenStrip=null}update()},'wire-hdmi');h.disabled=!laptop;h.setAttribute('aria-pressed',String(state.hdmi===id));signals.set(id,h);}else signals.set(id,button(tile,'HDMI',()=>{if(chosenSignal&&chosenSignal!=='laptop'){draft.wiring.hdmi=chosenSignal;chosenSignal=null}else{chosenSignal='laptop';chosen=chosenStrip=null}update()},'wire-hdmi'));}
+ for(const id of peripherals){const tile=document.createElement('div');tile.className='wire-device';tile.classList.toggle('wire-selected',selected===id);tile.tabIndex=0;tile.onclick=e=>{if(!e.target.closest('button,input,select'))selectPart(id)};tile.onkeydown=e=>{if(e.target===tile&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectPart(id)}};row.append(tile);button(tile,accessoryTypes[p[id].kind],()=>{selectPart(id);render()},'wire-peripheral');const info=document.createElement('small');info.textContent=({wired:'USB',bluetooth:'Bluetooth',single:'獨立接收器',shared:'共用接收器'})[p[id].connectionMode||'wired'];if(p[id].name)tile.title=p[id].name;tile.append(info);}
+ for(const id of [...strips].sort((a,b)=>Number(p[a].surface==='under')-Number(p[b].surface==='under'))){const wrapper=document.createElement('div');wrapper.className='wire-strip-row';wrapper.classList.toggle('wire-selected',selected===id);wrapper.onclick=e=>{if(!e.target.closest('button,input,select'))selectPart(id)};board.append(wrapper);const section=document.createElement('section');section.className='wire-strip-body';section.dataset.color=p[id].wireColor??'white';wrapper.append(section);const header=document.createElement('div');header.className='wire-strip-header';wrapper.prepend(header);for(const [surface,name] of [['top','桌上'],['under','桌下']]){const b=button(header,name,()=>{if((p[id].surface??'top')!==surface){message=moveSurface(id)?'':'找不到可放置的位置';update()}},'wire-surface');b.setAttribute('aria-pressed',String((p[id].surface??'top')===surface))}const supply=button(header,'',()=>{chosenSignal=null;chosen=null;chosenStrip=chosenStrip===id?null:id;update()},'wire-supply');supply.innerHTML='<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 8H10V4H23V20H10V16H4Z" fill="currentColor"/><path d="M23 12H31" stroke="currentColor" stroke-width="3"/></svg>';supply.title='延長線插頭';supply.setAttribute('aria-label','延長線插頭');supply.setAttribute('aria-pressed',String(chosenStrip===id));stripEnds.set(id,supply);const colors=document.createElement('div');colors.className='wire-colors';wrapper.append(colors);for(const [value,name] of [['white','白'],['gray','灰'],['black','黑']]){const b=button(colors,name,()=>{p[id].wireColor=value;update()});b.setAttribute('aria-pressed',String((p[id].wireColor??'white')===value));}const master=p[id].kind==='stripMaster';section.classList.toggle('wire-master',master);section.classList.toggle('wire-individual',!master);function sw(parent,i){const b=button(parent,master?'⏻':socketOn(state,p,id,i)?'I':'O',()=>{toggleSocket(draft.wiring,p,id,i);update()},'wire-rocker');b.setAttribute('aria-pressed',String(socketOn(state,p,id,i)));b.title=master?'總開關':`第 ${i+1} 孔開關`;}
+ if(master)sw(section,0);const grid=document.createElement('div');grid.className='wiring-jacks';section.append(grid);for(let i=0;i<socketCount;i++){const cell=document.createElement('div');cell.className='wire-cell';grid.append(cell);const occupied=state.power.find(x=>x.strip===id&&x.socket===i);const b=button(cell,'',()=>{if(chosen){if(connectPower(draft.wiring,p,chosen,id,i)){chosen=null;message=''}else message='插孔已佔用，請先拔除插頭';}else if(occupied){chosen=occupied.device;chosenStrip=chosenSignal=null};update()},'wire-jack');b.innerHTML=`<span class="${occupied?'wire-plug':'wiring-jack-face'}"></span>`;b.title=occupied?label(occupied.device):"空插孔";b.dataset.live=String(socketOn(state,p,id,i));jacks.set(id+':'+i,b);if(!master)sw(cell,i);}}
+ const wall=document.createElement('section');wall.className='wire-wall';board.append(wall);const heading=document.createElement('strong');heading.textContent='線槽插座';wall.append(heading);const slots=document.createElement('div');slots.className='wire-wall-slots';wall.append(slots);
+ const types=[['blank','空白封板'],['power','電源插座'],['network','網路孔'],['phone','電話孔']];
+ const face=type=>`<svg viewBox="0 0 144 56" aria-hidden="true"><rect x="2" y="2" width="140" height="52" rx="3" fill="#f0f0ed" stroke="#b8babc"/>${type==='power'?[38,102].map(x=>`<g><rect x="${x-14}" y="15" width="18" height="5" fill="#353a3d"/><rect x="${x-14}" y="35" width="18" height="5" fill="#353a3d"/><rect x="${x+13}" y="23" width="8" height="9" rx="2" fill="#353a3d"/></g>`).join(''):type==='network'||type==='phone'?`<rect x="${type==='network'?49:54}" y="9" width="${type==='network'?46:36}" height="38" rx="2" fill="${type==='network'?'#3277b8':'#b4b7b9'}"/><path d="${type==='network'?'M55 15 H89 V35 H81 V41 H63 V35 H55Z':'M60 15 H84 V35 H78 V40 H66 V35 H60Z'}" fill="#343a40"/>${Array.from({length:type==='network'?8:4},(_,i)=>`<rect x="${(type==='network'?57:65)+i*4}" y="16" width="2" height="9" fill="#c8ad68"/>`).join('')}`:''}</svg>`;
+ const portTypes=draft.outletTypes??['blank','power','blank','blank'];for(let i=0;i<4;i++){const cell=document.createElement('div');cell.className='wire-wall-cell';slots.append(cell);const b=document.createElement('div');b.className='wire-wall-face wire-wall-current';cell.append(b);b.innerHTML=face(portTypes[i]);b.title=types.find(t=>t[0]===portTypes[i])?.[1]??'空白封板';if(portTypes[i]==='power'){for(let j=0;j<2;j++){const occupied=state.supply.find(l=>l.slot===i&&l.socket===j);const anchor=button(cell,'',()=>{if(chosenStrip){if(occupied&&occupied.strip!==chosenStrip){message='插孔已佔用';update();return}draft.wiring.supply=state.supply.filter(l=>l.strip!==chosenStrip);draft.wiring.supply.push({strip:chosenStrip,slot:i,socket:j});chosenStrip=null;message=''}else if(occupied){chosenStrip=occupied.strip;chosen=chosenSignal=null}update()},'wire-wall-anchor');anchor.style.left=j?'71%':'26%';anchor.title=j?'右側插座':'左側插座';if(occupied)anchor.classList.add('wire-plug');wallJacks.set(i+':'+j,anchor)}}{const menu=document.createElement('div');menu.className='wire-wall-menu';cell.append(menu);for(const [type,name] of types){const opt=button(menu,'',()=>{if(type===portTypes[i])return;if(state.supply.some(l=>l.slot===i)&&type!=='power'&&!confirm('變更插座會拔除已連接的延長線，是否繼續？'))return;key=undefined;setOutlet(i,type)},'wire-wall-face');opt.innerHTML=face(type);opt.title=name;opt.setAttribute('aria-label',name);opt.setAttribute('aria-pressed',String(type===portTypes[i]))}}}
+ function draw(){if(!board.isConnected)return;const r=board.getBoundingClientRect();if(!r.width||!r.height)return;svg.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);svg.replaceChildren();
+ const point=el=>{const q=el.getBoundingClientRect();return {x:q.left+q.width/2-r.left,y:q.top+q.height/2-r.top}};
+ const obstacles=[...board.querySelectorAll('button,.wire-device,.wire-strip-body,.wire-wall-current,.wire-wall-menu,.wire-wall strong')];
+ function line(a,b,guide=false){if(!a||!b)return;const x=point(a),y=b.nodeType?point(b):{...b};const edge=(el,q,t)=>{const z=el.getBoundingClientRect();if(el.closest('.wire-device')){q.x+=(t.x>=q.x?1:-1)*z.width/2;}else if(el.classList.contains('wire-wall-anchor')){q.y-=z.height/2;}else if(el.classList.contains('wire-jack')){q.y-=z.height/2;}};edge(a,x,y);if(b.nodeType)edge(b,y,x);const rects=obstacles.filter(el=>el!==a&&el!==b&&!el.contains(a)&&!(b.nodeType&&el.contains(b))&&!(b.nodeType&&b.classList.contains('wire-wall-anchor')&&el===b.parentNode.querySelector('.wire-wall-current'))).map(el=>{const q=el.getBoundingClientRect();return {l:q.left-r.left-4,r:q.right-r.left+4,t:q.top-r.top-4,b:q.bottom-r.top+4}});if(guide&&!b.nodeType){for(const q of rects){if(y.x>q.l&&y.x<q.r&&y.y>q.t&&y.y<q.b){const edges=[[Math.abs(y.x-q.l),'x',q.l],[Math.abs(y.x-q.r),'x',q.r],[Math.abs(y.y-q.t),'y',q.t],[Math.abs(y.y-q.b),'y',q.b]].sort((a,b)=>a[0]-b[0]);y[edges[0][1]]=edges[0][2]}}}const escape=(el,q,t)=>{if(!el?.nodeType)return q;const box=el.closest('.wire-device,.wire-strip-body,.wire-wall-cell');if(!box)return q;const z=box.getBoundingClientRect();if(el.closest('.wire-device'))return {x:t.x>=q.x?z.right-r.left+5:z.left-r.left-5,y:q.y};return {x:q.x,y:z.top-r.top-5};};const X=escape(a,x,y),Y=escape(b,y,x);const outer=[...board.querySelectorAll('.wire-device,.wire-strip-body,.wire-wall-current')].map(el=>{const z=el.getBoundingClientRect();return {l:z.left-r.left-4,r:z.right-r.left+4,t:z.top-r.top-4,b:z.bottom-r.top+4}});const middle=wireRoute(X,Y,[...rects,...outer],r.width,r.height);const route=middle.length?[x,...middle,y]:[];if(!route.length)return;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',route.map((p,i)=>`${i?'L':'M'}${p.x} ${p.y}`).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',guide?'#3298ff':a.classList.contains('wire-hdmi')?'#75baff':'var(--wire-line-color)');path.setAttribute('stroke-width',guide?2:3);path.setAttribute('stroke-linejoin','round');if(guide){path.setAttribute('stroke-dasharray','7 5');path.classList.add('wire-guide')}svg.append(path)}
+ for(const l of state.power)line(ends.get(l.device),jacks.get(l.strip+':'+l.socket));if(state.hdmi)line(signals.get('laptop'),signals.get(state.hdmi));for(const l of state.supply)line(stripEnds.get(l.strip),wallJacks.get(l.slot+':'+l.socket));if(pointer){const target=document.elementFromPoint(pointer.x,pointer.y)?.closest('button');const dest=target&&board.contains(target)?target:{x:Math.max(0,Math.min(r.width,pointer.x-r.left)),y:Math.max(0,Math.min(r.height,pointer.y-r.top))};line(ends.get(chosen)||stripEnds.get(chosenStrip)||signals.get(chosenSignal),dest,true)}}
+ board.onpointermove=e=>{pointer={x:e.clientX,y:e.clientY};if(chosen||chosenStrip||chosenSignal){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}};
+ requestAnimationFrame(draw);panel.ontoggle=()=>requestAnimationFrame(draw);if(typeof ResizeObserver!=='undefined'){observer?.disconnect();observer=new ResizeObserver(draw);observer.observe(board);}status.value=message;status.hidden=!message;copy.disabled=!Object.hasOwn(accessoryTypes,p[selected]?.kind);
+ }
+ let observer,frame=0;const dialog=host.closest('#seat-panel');const cancel=e=>{if(e.key==='Escape'&&(chosen||chosenStrip||chosenSignal)){e.preventDefault();e.stopImmediatePropagation();chosen=chosenStrip=chosenSignal=null;message='';update()}};dialog.addEventListener('keydown',cancel,true);dialog.addEventListener('close',()=>{observer?.disconnect();cancelAnimationFrame(frame);dialog.removeEventListener('keydown',cancel,true)},{once:true});copy.onclick=()=>{duplicate(selected);update()};return {refresh,toggle(id,i){toggleSocket(draft.wiring,parts(),id,i);panel.open=true;update()}};
 }

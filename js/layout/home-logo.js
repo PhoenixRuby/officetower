@@ -1,7 +1,11 @@
+import {prepare as prepareChair} from '../models/chair/index.js';
+import {prepare as prepareCabinet} from '../models/cabinet/index.js';
+import {prepare as prepareSorter} from '../models/fileSorter/index.js';
+export const prepareLogo=T=>Promise.all([prepareChair(T),prepareCabinet(T),prepareSorter(T)]);
 import {deskFactory} from '../models/office-desk.js';
 
 // Independent, on-demand preview; never modifies a saved project.
-export function homeLogo(T, host) {
+export function homeLogo(T, host, initialDrag) {
   const fallback=host.querySelector('img');
   let renderer, scene, model, observer, frame=0, pointer=null, disposed=false;
   const defaultYaw=.65, defaultPitch=.62;
@@ -39,7 +43,7 @@ export function homeLogo(T, host) {
       frame=requestAnimationFrame(restore);
     },30000);
   }
-  function dispose(){if(disposed)return;disposed=true;cancelIdle();stop();observer?.disconnect();modalObserver?.disconnect();if(renderer){const geometries=new Set(),materials=new Set();model?.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);if(o.isInstancedMesh)o.dispose()});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}fallback.hidden=false;}
+  function dispose(){if(disposed)return;disposed=true;cancelIdle();stop();observer?.disconnect();modalObserver?.disconnect();if(renderer){const geometries=new Set(),materials=new Set();model?.traverse(o=>{if(o.geometry&&!o.geometry.userData.sharedChair)geometries.add(o.geometry);if(o.isInstancedMesh)o.dispose()});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}fallback.hidden=false;}
   try {
     renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
     scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x8b9297,2.1));const light=new T.DirectionalLight(0xffffff,2);light.position.set(3,6,4);scene.add(light);
@@ -47,9 +51,10 @@ export function homeLogo(T, host) {
     const bounds=new T.Box3().setFromObject(model),center=bounds.getCenter(new T.Vector3()),radius=bounds.getBoundingSphere(new T.Sphere()).radius;model.position.sub(center);scene.add(model);
     const canvas=renderer.domElement;canvas.setAttribute('aria-label','可旋轉的辦公桌椅');canvas.tabIndex=0;host.append(canvas);
     function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;const half=radius*1.06,aspect=w/h;camera.left=-half*Math.max(1,aspect);camera.right=-camera.left;camera.top=half*Math.max(1,1/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();}
-    resize();fallback.hidden=true;
+    resize();fallback.hidden=true;if(initialDrag){yaw-=initialDrag.dx*.018;pitch=clamp(pitch+initialDrag.dy*.014);draw();}
     canvas.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null)return;cancelIdle();stop();pointer=e.pointerId;last=e.timeStamp;canvas.setPointerCapture(pointer);canvas.classList.add('dragging');});
     let px=0,py=0;canvas.addEventListener('pointerdown',e=>{if(pointer===e.pointerId){px=e.clientX;py=e.clientY;}});
+    if(initialDrag?.down){pointer=initialDrag.id;px=initialDrag.x+initialDrag.dx;py=initialDrag.y+initialDrag.dy;last=performance.now();try{canvas.setPointerCapture(pointer);canvas.classList.add("dragging")}catch{pointer=null}}
     canvas.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;const dx=e.clientX-px,dy=e.clientY-py,dt=Math.max(8,e.timeStamp-last);px=e.clientX;py=e.clientY;last=e.timeStamp;yaw-=dx*.018;pitch=clamp(pitch+dy*.014);vx=-dx*.018/dt;vy=dy*.014/dt;draw();});
     function release(e){if(pointer!==e.pointerId)return;pointer=null;canvas.classList.remove('dragging');if(e.type==='pointerup'&&!reduced&&e.timeStamp-last<100){last=performance.now();frame=requestAnimationFrame(coast);}else stop();scheduleIdle();}
     for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release);
@@ -59,5 +64,6 @@ export function homeLogo(T, host) {
     if(modal){modalObserver=new MutationObserver(()=>{if(modal.open)dispose.pause();else scheduleIdle();});modalObserver.observe(modal,{attributes:true,attributeFilter:['open']});}
   }catch(e){dispose();console.warn('Home logo preview unavailable',e);}
   dispose.pause=()=>{const captured=pointer;pointer=null;cancelIdle();stop();if(captured!==null&&renderer?.domElement.hasPointerCapture(captured))renderer.domElement.releasePointerCapture(captured);renderer?.domElement.classList.remove("dragging");};
-  return dispose;
+  if(!disposed)scheduleIdle();
+  return disposed?null:dispose;
 }

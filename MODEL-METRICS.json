@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "models": {
+    "fileSorter": {
+      "bytes": 10716,
+      "meshPrimitives": 7,
+      "triangles": 84,
+      "materials": 7,
+      "nodes": 8,
+      "bounds": {
+        "min": [
+          -0.14,
+          -0.0025213351114885957,
+          -0.08177469951933058
+        ],
+        "max": [
+          0.14,
+          0.158,
+          0.08177469951933058
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 7872,
+          "meshPrimitives": 2,
+          "triangles": 84,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.14000000059604645,
+              -0.002521335147321224,
+              -0.08177469670772552
+            ],
+            "max": [
+              0.14000000059604645,
+              0.15800000727176666,
+              0.08177469670772552
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 7872,
+          "meshPrimitives": 2,
+          "triangles": 84,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.14000000059604645,
+              -0.002521335147321224,
+              -0.08177469670772552
+            ],
+            "max": [
+              0.14000000059604645,
+              0.15800000727176666,
+              0.08177469670772552
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "cabinet": {
+      "bytes": 50376,
+      "meshPrimitives": 30,
+      "triangles": 504,
+      "materials": 30,
+      "nodes": 34,
+      "bounds": {
+        "min": [
+          -0.20150000002235174,
+          0.006000000834465027,
+          -0.2335
+        ],
+        "max": [
+          0.20150000002235174,
+          0.6024999999999999,
+          0.248
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [
+        "drawer_1",
+        "drawer_2",
+        "drawer_3"
+      ],
+      "lods": {
+        "medium": {
+          "bytes": 40952,
+          "meshPrimitives": 6,
+          "triangles": 504,
+          "materials": 6,
+          "nodes": 7,
+          "bounds": {
+            "min": [
+              -0.20149999856948853,
+              0.006000000983476639,
+              -0.23350000381469727
+            ],
+            "max": [
+              0.20149999856948853,
+              0.6025000214576721,
+              0.24799999594688416
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 1804,
+          "meshPrimitives": 1,
+          "triangles": 12,
+          "materials": 1,
+          "nodes": 2,
+          "bounds": {
+            "min": [
+              -0.19850000739097595,
+              0.07249998688697817,
+              -0.24500000476837158
+            ],
+            "max": [
+              0.19850000739097595,
+              0.6075000131130219,
+              0.24500000476837158
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "chair": {
+      "bytes": 574752,
+      "meshPrimitives": 55,
+      "triangles": 13912,
+      "materials": 55,
+      "nodes": 68,
+      "bounds": {
+        "min": [
+          -0.33399999839067457,
+          -0.5,
+          -0.2745376568666012
+        ],
+        "max": [
+          0.33399999839067457,
+          1.3079999982118606,
+          0.34470826387405396
+        ]
+      },
+      "duplicateNames": [
+        "curved lumbar slat",
+        "white armrest stem",
+        "under-seat arm bracket",
+        "white armrest trim",
+        "rounded black arm pad",
+        "polished base spoke",
+        "swivel caster",
+        "rolling axle",
+        "black twin caster"
+      ],
+      "requiredNodes": [
+        "seat_anchor",
+        "approach_anchor"
+      ],
+      "lods": {
+        "medium": {
+          "bytes": 477372,
+          "meshPrimitives": 11,
+          "triangles": 4860,
+          "materials": 11,
+          "nodes": 12,
+          "bounds": {
+            "min": [
+              -0.33399999141693115,
+              -0.5,
+              -0.2745376527309418
+            ],
+            "max": [
+              0.33399999141693115,
+              1.3079999685287476,
+              0.3427676558494568
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 210124,
+          "meshPrimitives": 11,
+          "triangles": 2076,
+          "materials": 11,
+          "nodes": 12,
+          "bounds": {
+            "min": [
+              -0.33399999141693115,
+              -0.5,
+              -0.2745376527309418
+            ],
+            "max": [
+              0.33399999141693115,
+              1.3079999685287476,
+              0.34470826387405396
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "membrane": {
+      "bytes": 169528,
+      "meshPrimitives": 115,
+      "triangles": 1380,
+      "materials": 115,
+      "nodes": 116,
+      "bounds": {
+        "min": [
+          -0.1885,
+          0,
+          -0.065
+        ],
+        "max": [
+          0.1885,
+          0.017,
+          0.065
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 101104,
+          "meshPrimitives": 2,
+          "triangles": 1380,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.18850000202655792,
+              0,
+              -0.06499999761581421
+            ],
+            "max": [
+              0.18850000202655792,
+              0.017000000923871994,
+              0.06499999761581421
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 101104,
+          "meshPrimitives": 2,
+          "triangles": 1380,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.18850000202655792,
+              0,
+              -0.06499999761581421
+            ],
+            "max": [
+              0.18850000202655792,
+              0.017000000923871994,
+              0.06499999761581421
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "keypad": {
+      "bytes": 30948,
+      "meshPrimitives": 21,
+      "triangles": 252,
+      "materials": 21,
+      "nodes": 22,
+      "bounds": {
+        "min": [
+          -0.046,
+          0,
+          -0.0555
+        ],
+        "max": [
+          0.046,
+          0.017,
+          0.0555
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 19880,
+          "meshPrimitives": 2,
+          "triangles": 252,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.04600000008940697,
+              0,
+              -0.05550000071525574
+            ],
+            "max": [
+              0.04600000008940697,
+              0.017000000923871994,
+              0.05550000071525574
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 19880,
+          "meshPrimitives": 2,
+          "triangles": 252,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.04600000008940697,
+              0,
+              -0.05550000071525574
+            ],
+            "max": [
+              0.04600000008940697,
+              0.017000000923871994,
+              0.05550000071525574
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "mechanical": {
+      "bytes": 134040,
+      "meshPrimitives": 91,
+      "triangles": 1092,
+      "materials": 91,
+      "nodes": 92,
+      "bounds": {
+        "min": [
+          -0.1505,
+          0,
+          -0.065
+        ],
+        "max": [
+          0.1505,
+          0.0325,
+          0.065
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 80368,
+          "meshPrimitives": 2,
+          "triangles": 1092,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.15049999952316284,
+              0,
+              -0.06499999761581421
+            ],
+            "max": [
+              0.15049999952316284,
+              0.032499998807907104,
+              0.06499999761581421
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 80368,
+          "meshPrimitives": 2,
+          "triangles": 1092,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.15049999952316284,
+              0,
+              -0.06499999761581421
+            ],
+            "max": [
+              0.15049999952316284,
+              0.032499998807907104,
+              0.06499999761581421
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "mouse": {
+      "bytes": 11712,
+      "meshPrimitives": 2,
+      "triangles": 452,
+      "materials": 2,
+      "nodes": 3,
+      "bounds": {
+        "min": [
+          -0.032,
+          0,
+          -0.058
+        ],
+        "max": [
+          0.032,
+          0.046,
+          0.058
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 34296,
+          "meshPrimitives": 2,
+          "triangles": 452,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.03200000151991844,
+              0,
+              -0.057999998331069946
+            ],
+            "max": [
+              0.03200000151991844,
+              0.04600000008940697,
+              0.057999998331069946
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 34296,
+          "meshPrimitives": 2,
+          "triangles": 452,
+          "materials": 2,
+          "nodes": 3,
+          "bounds": {
+            "min": [
+              -0.03200000151991844,
+              0,
+              -0.057999998331069946
+            ],
+            "max": [
+              0.03200000151991844,
+              0.04600000008940697,
+              0.057999998331069946
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "paperCarton": {
+      "bytes": 10444,
+      "meshPrimitives": 7,
+      "triangles": 84,
+      "materials": 7,
+      "nodes": 9,
+      "bounds": {
+        "min": [
+          -0.17600000000000002,
+          0,
+          -0.1485
+        ],
+        "max": [
+          0.17600000000000002,
+          0.17600000000000002,
+          0.1485
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 10444,
+          "meshPrimitives": 7,
+          "triangles": 84,
+          "materials": 7,
+          "nodes": 9,
+          "bounds": {
+            "min": [
+              -0.17600000000000002,
+              0,
+              -0.1485
+            ],
+            "max": [
+              0.17600000000000002,
+              0.17600000000000002,
+              0.1485
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 10444,
+          "meshPrimitives": 7,
+          "triangles": 84,
+          "materials": 7,
+          "nodes": 9,
+          "bounds": {
+            "min": [
+              -0.17600000000000002,
+              0,
+              -0.1485
+            ],
+            "max": [
+              0.17600000000000002,
+              0.17600000000000002,
+              0.1485
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    },
+    "trayStack": {
+      "bytes": 24872,
+      "meshPrimitives": 17,
+      "triangles": 204,
+      "materials": 17,
+      "nodes": 18,
+      "bounds": {
+        "min": [
+          -0.14200000000000002,
+          0,
+          -0.1285
+        ],
+        "max": [
+          0.14200000000000002,
+          0.16,
+          0.1285
+        ]
+      },
+      "duplicateNames": [],
+      "requiredNodes": [],
+      "lods": {
+        "medium": {
+          "bytes": 17148,
+          "meshPrimitives": 3,
+          "triangles": 204,
+          "materials": 3,
+          "nodes": 4,
+          "bounds": {
+            "min": [
+              -0.1420000046491623,
+              0,
+              -0.12849999964237213
+            ],
+            "max": [
+              0.1420000046491623,
+              0.1599999964237213,
+              0.12849999964237213
+            ]
+          },
+          "duplicateNames": []
+        },
+        "far": {
+          "bytes": 17148,
+          "meshPrimitives": 3,
+          "triangles": 204,
+          "materials": 3,
+          "nodes": 4,
+          "bounds": {
+            "min": [
+              -0.1420000046491623,
+              0,
+              -0.12849999964237213
+            ],
+            "max": [
+              0.1420000046491623,
+              0.1599999964237213,
+              0.12849999964237213
+            ]
+          },
+          "duplicateNames": []
+        }
+      }
+    }
+  }
+}

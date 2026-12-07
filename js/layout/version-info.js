@@ -1,20 +1,12 @@
-import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=63.2.68';
-import {projectDialog} from './project-dialog.js?v=63.1';
+import {APP_VERSION,versionLabel,versionTitle,splitChangelog} from '../version.js?v=6.0.0-preview.5.8';
+import {renderMarkdown} from './markdown.js?v=6.0.0-preview.5.8';
+const paths=['<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>','<path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l3 2"/>','<path d="m3 6 2 2 4-4m-6 10 2 2 4-4m3-5h9m-9 8h9"/>','<path d="m12 3 5 3v6l-5 3-5-3V6zm-5 9-5 3v6l5 3 5-3v-6m5-3 5 3v6l-5 3-5-3"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v7m0 3v1"/>','<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 9 2 2 4-5"/>'];
+const icon=i=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[i]}</svg>`;
+const tabs=[['版本資訊','CHANGELOG.md'],['更新紀錄','CHANGELOG.md'],['開發進度','ROADMAP.md'],['模組定義','MODULE_MAP.md'],['已知問題','KNOWN_ISSUES.md'],['測試結果','TESTING.md']];
 export function initVersionInfo(){
-  document.title=versionTitle;
-  const button=document.querySelector('#project-version');
-  button.querySelector('span').textContent=versionLabel;
-  button.onclick=async()=>{
-    if(button.disabled||document.querySelector('dialog[open]'))return;
-    button.disabled=true;
-    try{
-      let current='',history='';
-      try{
-        const response=await fetch(new URL('../../CHANGELOG.md?v=63.2.68',import.meta.url));
-        if(!response.ok)throw Error('HTTP '+response.status);
-        ({current,history}=splitChangelog(await response.text()));
-      }catch{history='目前無法讀取歷史紀錄，請查看專案內的 CHANGELOG.md。';}
-      await projectDialog({title:'版本資訊',name:versionLabel,message:`${APP_VERSION.date}\n\n本次更新\n${current||'新增統一版本資訊與匯出來源版號。'}`,confirmText:'關閉',history,infoOnly:true});
-    }finally{button.disabled=false;}
-  };
+ document.title=versionTitle;const button=document.querySelector('#project-version');button.querySelector('span').textContent=versionLabel;
+ const dialog=document.createElement('dialog');dialog.id='version-info-dialog';dialog.dataset.sceneRender='pause';dialog.setAttribute('aria-labelledby','version-info-title');dialog.innerHTML='<header><h2 id="version-info-title">'+icon(0)+'<span>版本與開發資訊</span></h2><button type="button" aria-label="關閉">×</button></header><div class="version-body"><nav aria-label="文件選單"></nav><article tabindex="0" aria-live="polite"></article></div><footer><button type="button">關閉</button></footer>';document.body.append(dialog);
+ const nav=dialog.querySelector('nav'),content=dialog.querySelector('article');let generation=0;const cache=new Map();
+ async function select(index){const token=++generation;for(const [i,b] of [...nav.children].entries())b.setAttribute('aria-current',i===index?'page':'false');content.textContent='讀取中…';content.scrollTop=0;try{const file=tabs[index][1];if(!cache.has(file)){const response=await fetch(new URL('../../'+file+'?v='+APP_VERSION.semver,import.meta.url));if(!response.ok)throw Error('HTTP '+response.status);cache.set(file,await response.text());}if(token!==generation)return;let md=cache.get(file);if(index===0){const {current}=splitChangelog(md);md=`# ${versionLabel}\n${APP_VERSION.date}\n## 本次更新\n${current||'未找到本版更新紀錄。'}`;}content.innerHTML=renderMarkdown(md);content.scrollTop=0;}catch(e){if(token===generation)content.textContent='無法讀取文件：'+tabs[index][1]+'（'+e.message+'）';}}
+ tabs.forEach(([label],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=icon(i)+'<span>'+label+'</span>';b.onclick=()=>select(i);nav.append(b);});dialog.querySelectorAll('header button,footer button').forEach(b=>b.onclick=()=>dialog.close());dialog.addEventListener('close',()=>{generation++;button.focus();});button.onclick=()=>{if(document.querySelector('dialog[open]'))return;dialog.showModal();select(0);};
 }

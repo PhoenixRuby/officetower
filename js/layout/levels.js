@@ -15,7 +15,7 @@ export function facilityCoverage(module, floors) {
 export const verticalTypes = {elevator:'電梯井',stairs:'樓梯間'};
 
 function floorData(record) {
-  const {upperFloors,verticals,id,name,schemaVersion,otherFloors,buildingSettings,...floor}=record;
+  const {upperFloors,verticals,id,name,schemaVersion,otherFloors,buildingSettings,geography,...floor}=record;
   return floor;
 }
 
@@ -27,14 +27,14 @@ export function editFloor(layout,level) {
   const floors=floorsOf(layout);
   const floor=floors.find(f=>f.level===level)??floors[0];
   return {...floor,schemaVersion:layout.schemaVersion,id:layout.id,name:layout.name,
-    buildingSettings:layout.buildingSettings,verticals:layout.verticals??[],otherFloors:floors.filter(f=>f!==floor)};
+    geography:layout.geography,buildingSettings:layout.buildingSettings,verticals:layout.verticals??[],otherFloors:floors.filter(f=>f!==floor)};
 }
 
 export function packFloors(draft) {
   const floors=[...draft.otherFloors,floorData(draft)].sort((a,b)=>a.level-b.level);
   const [first,...upperFloors]=floors;
   const {level,...ground}=first;
-  return {...ground,schemaVersion:draft.schemaVersion,id:draft.id,name:draft.name,
+  return {...ground,schemaVersion:draft.schemaVersion,id:draft.id,name:draft.name,geography:draft.geography,
     ...(draft.buildingSettings?{buildingSettings:draft.buildingSettings}:{}),
     ...(upperFloors.length?{upperFloors}:{}),
     ...(draft.verticals.length?{verticals:draft.verticals}:{})};
@@ -101,10 +101,21 @@ export function addConfiguredFloor(layout,target,sourceLevel,parts,overwrite=fal
  if(overwrite&&sourceLevel===existing.level)throw Error('來源與目標不可相同');
  const source=floors.find(f=>f.level===sourceLevel)??floors[0];
  const next=overwrite&&sourceLevel!==null?structuredClone(existing):{objects:[],edges:[],floorCells:[...grid(source)],sky:source.sky,scenery:source.scenery,palette:structuredClone(source.palette),wallColor:source.wallColor,ceiling:{__empty:'tile'},ceilingRegions:[],groundRegions:[],departments:[]};
- const groups={floor:['floorCells','floorBounds'],plan:['objects','edges','lightPanels'],ground:['groundRegions','floorSurface','tilePosition','carpetPosition'],ceiling:['lightCircuits','lightAssignments','lightsOff','ceiling','ceilingRegions','ceilingSize','ceilingPosition','ceilingGridColor'],areas:['departments']};
+ const groups={floor:['floorCells','floorBounds'],plan:['objects','edges','lightPanels'],ground:['materialLibrary','groundRegions','floorSurface','tilePosition','carpetPosition'],ceiling:['lightCircuits','lightAssignments','lightsOff','ceiling','ceilingRegions','ceilingSize','ceilingPosition','ceilingGridColor'],areas:['departments']};
  if(sourceLevel!==null)for(const [key,fields] of Object.entries(groups))if(parts[key])for(const field of fields){if(source[field]!==undefined)next[field]=structuredClone(source[field]);else delete next[field];}
  const physical=floors.filter(f=>f!==existing).map(f=>({...f,level:f.level+first}));physical.push({...next,level:target});physical.sort((a,b)=>a.level-b.level);
  const base=physical[0].level;const normalized=physical.map(f=>({...f,level:f.level-base}));
  const draft={...normalized[0],id:result.id,name:result.name,schemaVersion:result.schemaVersion,verticals:result.verticals??[],otherFloors:normalized.slice(1),buildingSettings:{first:base,total:Math.max(result.buildingSettings?.total??floors.length,target)}};
  return {layout:packFloors(draft),level:target-base};
+}
+
+// Remove only the selected configuration; preserve physical story numbers.
+export function removeConfiguredFloor(layout,level){
+ const floors=floorsOf(layout),first=layout.buildingSettings?.first??1;
+ if(floors.length<=1||!floors.some(f=>f.level===level))throw Error('不可刪除樓層');
+ const remaining=floors.filter(f=>f.level!==level).sort((a,b)=>a.level-b.level);
+ const base=remaining[0].level;
+ const target=remaining.find(f=>f.level>level)??remaining.at(-1);
+ const normalized=remaining.map(f=>({...f,level:f.level-base}));
+ return {layout:packFloors({...normalized[0],id:layout.id,name:layout.name,schemaVersion:layout.schemaVersion,verticals:layout.verticals??[],otherFloors:normalized.slice(1),buildingSettings:{first:first+base,total:layout.buildingSettings?.total??floors.length}}),level:target.level-base};
 }

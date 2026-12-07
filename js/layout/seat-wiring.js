@@ -1,6 +1,6 @@
 export const socketCount = 4;
 export const isStrip = kind => kind === 'stripMaster' || kind === 'stripIndividual';
-export const isMonitor = kind => kind === 'monitor24' || kind === 'monitor32';
+export const isMonitor = kind => ['monitor24','monitor27','monitor32'].includes(kind);
 
 export function wiringDevices(parts = {}) {
   const devices = Object.entries(parts).filter(([, part]) => part && !part.hidden);
@@ -9,7 +9,7 @@ export function wiringDevices(parts = {}) {
 }
 
 // Validate same-seat references and allocate each socket and HDMI output at most once.
-export function normalizeWiring(value, parts) {
+export function normalizeWiring(value, parts, outletTypes) {
   const {strips, monitors, laptop} = wiringDevices(parts);
   const used = new Set();
   const power = [];
@@ -28,7 +28,10 @@ export function normalizeWiring(value, parts) {
       Array.from({length: socketCount}, (_, i) => saved?.[i] === true)];
   }));
   const hdmi = laptop && monitors.includes(value?.hdmi) ? value.hdmi : null;
-  return {power, switches, hdmi};
+  const supply=[];const ports=outletTypes??['blank','power','blank','blank'];
+  const available=ports.flatMap((t,slot)=>t==='power'?[{slot,socket:0},{slot,socket:1}]:[]);
+  for(const l of Array.isArray(value?.supply)?value.supply: strips.map((strip,i)=>({...available[i],strip}))){if(l&&strips.includes(l.strip)&&available.some(a=>a.slot===l.slot&&a.socket===l.socket)&&!supply.some(a=>a.strip===l.strip||(a.slot===l.slot&&a.socket===l.socket)))supply.push({strip:l.strip,slot:l.slot,socket:l.socket});}
+  return {power, switches, hdmi, supply};
 }
 
 export function socketOn(wiring, parts, strip, socket) {

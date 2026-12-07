@@ -28,11 +28,11 @@ export function facadeSections(run,edges=[]){
 export function dynamicBuilding(T,floors,active,verticals=[],night=false){
   const root=new T.Group(), full=new T.Group(), cutaway=new T.Group();root.add(full,cutaway);
   const structure=storyHeight-config.ceiling;
-  const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[];
-  const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);return m;};
-  const infill=new T.MeshBasicMaterial({color:night?0x394c60:0x8296a4});materials.push(infill);
+  const geometry=new T.BoxGeometry(1,1,1), materials=[], facades=[], moods=[];
+  const mat=(color,nightColor)=>{const m=new T.MeshStandardMaterial({color:night?nightColor:color,roughness:.85});materials.push(m);moods.push([m,new T.Color(color),new T.Color(nightColor)]);return m;};
+  const infill=new T.MeshBasicMaterial({color:night?0x394c60:0x8296a4});materials.push(infill);moods.push([infill,new T.Color(0x8296a4),new T.Color(0x394c60)]);
   const slab=mat(0xb9b9b1,0x303942),roof=mat(0xaaa9a0,0x252e38),parapet=mat(0xd3d1c6,0x343e49),cap=mat(0x999d98,0x404b56),shaft=mat(0xd0cec3,0x303a45);
-  function box(group,m,x,y,z,w,h,d){if(w<1e-7||d<1e-7)return;const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);group.add(mesh);return mesh;}
+  function box(group,m,x,y,z,w,h,d){if(w<1e-7||d<1e-7)return;const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);group.add(mesh);if(m===infill)mesh.userData.exteriorSkin=true;return mesh;}
   const stories=buildingStories(floors);
   for(const f of stories){
     const y=(f.level-active)*storyHeight, top=y+storyHeight, group=new T.Group(), roofs=new T.Group();
@@ -67,7 +67,7 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
       box(roofs,shaft,v.x,top+.85,v.z,v.width,1.7,v.depth);
       box(roofs,cap,v.x,top+1.77,v.z,v.width+.14,.14,v.depth+.14);
     }
-    full.add(group);group.add(roofs);
+    group.userData.storyLevel=f.level;full.add(group);group.add(roofs);
     if(f.level<active){const copy=group.clone();copy.children.at(-1).visible=false;if(!f.placeholder){const fallback=buildingBody(T,f.regions,night,storyHeight,false,null,0,f.level);fallback.position.y=y;facades.push(fallback);copy.clear();for(const child of group.children)if(child.material===slab)copy.add(child.clone());copy.add(fallback);}cutaway.add(copy);}
     else if(f.level===active){
       // The active floor's structural band belongs to both exterior and cutaway.
@@ -77,5 +77,5 @@ export function dynamicBuilding(T,floors,active,verticals=[],night=false){
       cutaway.add(base);
     }
   }
-  full.visible=false;return {root,full,cutaway,dispose(){geometry.dispose();materials.forEach(m=>m.dispose());facades.forEach(m=>m.userData.dispose());}};
+  full.visible=false;return {root,full,cutaway,blend(t){for(const [m,day,n] of moods)m.color.copy(day).lerp(n,t);for(const f of facades)f.material.uniforms.night.value=t;},dispose(){geometry.dispose();materials.forEach(m=>m.dispose());facades.forEach(m=>m.userData.dispose());}};
 }

@@ -1,0 +1,33 @@
+import {openMaterialDesigner} from '../dialogs/material-designer/editor.js';
+import {getMaterial,cellColor} from '../../materials/material-library.js';
+import {EditorBase} from '../editor-base.js';
+import {editGround} from '../../layout/ground-regions.js';
+// Panel-specific handlers; shared state is accessed through the editor base.
+export function createGroundEditor(base, bind=(el,event,fn)=>{el[event]=fn}){
+function syncGround(){const ms=base.$("#ground-material"),prev=ms.value;for(const o of Array.from(ms.options||[]))if(o.value.startsWith("custom-"))o.remove();for(const m of base.draft.materialLibrary||[])ms.add(new Option(m.name,m.id));if(Array.from(ms.options||[]).some(o=>o.value===prev))ms.value=prev;const rs=base.draft.groundRegions||[],sel=base.$('#ground-list');if(!rs.some(r=>r.id===base.groundId))base.groundId=rs[0]?.id||'';sel.replaceChildren(...rs.map(r=>new Option(r.name,r.id)));sel.value=base.groundId;const action=base.$('#ground-action');if(action.options?.[0])action.options[0].disabled=Array.isArray(base.draft.groundRegions);if(action.options?.[0]?.disabled&&action.value==='legacy')action.value='new';const r=rs.find(r=>r.id===base.groundId);base.$('#legacy-ground-tools').hidden=Array.isArray(base.draft.groundRegions);for(const [id,v] of [['ground-x',r?.position.x],['ground-z',r?.position.z],['ground-w',r?.size.x],['ground-h',r?.size.z]])if(document.activeElement!==base.$('#'+id))base.$('#'+id).value=v==null?'':Math.round(v*100);if(r&&base.$('#ground-action').value!=='new'&&document.activeElement!==base.$('#ground-material'))base.$('#ground-material').value=r.material;}
+bind(base.$('#ground-init'),'onclick',()=>base.change(()=>{base.migrateGround(base.draft);base.tileShift=false;base.syncMode()}));
+bind(base.$('#ground-list'),'onchange',()=>{base.groundId=base.$('#ground-list').value;base.draw()});
+bind(base.$('#ground-delete'),'onclick',()=>base.change(()=>{base.migrateGround(base.draft);base.draft.groundRegions=base.draft.groundRegions.filter(r=>r.id!==base.groundId)}));
+bind(base.$('#ground-material'),'onchange',()=>{if(['new','legacy'].includes(base.$('#ground-action').value))return;base.change(()=>{const r=base.draft.groundRegions?.find(r=>r.id===base.groundId);if(r){r.material=base.$('#ground-material').value;const m=getMaterial(base.draft,r.material);if(m)r.size={x:m.width/100,z:m.depth/100}}})});
+for(const [id,key,axis] of [['ground-x','position','x'],['ground-z','position','z'],['ground-w','size','x'],['ground-h','size','z']])bind(base.$('#'+id),'onchange',()=>{const v=base.$('#'+id).valueAsNumber/100;if(!Number.isFinite(v)||(key==='size'&&(v<.1||v>1.2)))return;base.change(()=>{const r=base.draft.groundRegions?.find(r=>r.id===base.groundId);if(r)r[key][axis]=v})});
+function drawGround(){const watermark=base.layer==="floor";for(const {rect:[x,z,X,Z],region:r} of base.groundParts(base.draft)){base.ctx.save();base.ctx.beginPath();base.ctx.rect(base.ox+x*base.scale,base.oy+z*base.scale,(X-x)*base.scale,(Z-z)*base.scale);base.ctx.clip();const custom=getMaterial(base.draft,r.material);const a=r.material==='tile'?base.draft.palette?.tileA||'#c6baa3':r.material==='tileB'?base.draft.palette?.tileB||'#928675':r.material==='wood'?base.draft.palette?.wood||base.woodFallback:base.draft.palette?.a||'#505153',b=r.material==='carpet'?base.draft.palette?.b||'#626365':a;const p=r.material==='legacy'?base.carpetPosition(base.draft):r.position,t=r.material==='legacy'?{x:base.c.carpetTile,z:base.c.carpetTile}:r.size;for(let i=Math.floor((x-p.x)/t.x);p.x+i*t.x<X;i++)for(let j=Math.floor((z-p.z)/t.z);p.z+j*t.z<Z;j++){if(watermark)base.ctx.globalAlpha=base.wmFill();base.ctx.fillStyle=custom?cellColor(custom,i,j):(i+j)%2?a:b;base.ctx.fillRect(base.ox+(p.x+i*t.x)*base.scale,base.oy+(p.z+j*t.z)*base.scale,t.x*base.scale+.2,t.z*base.scale+.2);base.ctx.globalAlpha=watermark?base.wmLine():base.gridOpacity();base.ctx.strokeStyle=watermark?(base.nightPlan()?'#b3c8d5':'#68747e'):custom?.joint||'#0005';base.ctx.lineWidth=watermark?1:.6;base.ctx.strokeRect(base.ox+(p.x+i*t.x)*base.scale,base.oy+(p.z+j*t.z)*base.scale,t.x*base.scale,t.z*base.scale)}if(r.material==='legacy'){base.drawDoorTileWatermark(base.cv.width,base.cv.height);base.drawSurfaceLayer(base.cv.width,base.cv.height);}base.ctx.restore();}} 
+return {syncGround,drawGround};
+}
+
+export class GroundEditor extends EditorBase {
+ constructor(context){
+  super(context);this.groundId='';this.shift=false;this.stroke=null;
+  const base=Object.create(context);
+  Object.defineProperties(base,{groundId:{get:()=>this.groundId,set:v=>this.groundId=v},tileShift:{get:()=>this.shift,set:v=>this.shift=v}});
+  this.base=base;this.bind(base.$("#material-designer-open"),"onclick",e=>{e.preventDefault();e.stopPropagation();openMaterialDesigner(base)});this.bind(base.$("#material-designer-new"),"onclick",()=>openMaterialDesigner(base,true));this.regions=createGroundEditor(base,(el,event,fn)=>this.bind(el,event,fn));
+  for(const [id,v] of [['tile-paint',false],['tile-shift',true]])this.bind(base.$('#'+id),'onclick',()=>{this.shift=v;base.syncMode();base.draw()});
+  this.bind(base.$('#surface-shape'),'onchange',()=>base.draw());
+ }
+ deactivate(){this.stroke=null;super.deactivate()}
+ render(){this.regions.syncGround();this.base.$('#tile-paint').setAttribute('aria-pressed',String(!this.shift));this.base.$('#tile-shift').setAttribute('aria-pressed',String(this.shift));}
+ drawGround(){this.regions.drawGround()}
+ finishRegion(d){const b=this.base,[x,z]=d.start,[X,Z]=d.end,q=[Math.min(x,X),Math.min(z,Z),Math.max(x,X),Math.max(z,Z)].map(v=>Math.round(v*100)/100);if(q[2]-q[0]>.01&&q[3]-q[1]>.01)b.change(()=>{this.groundId=editGround(b.draft,this.groundId,b.$('#ground-action').value,q,b.$('#ground-material').value)});}
+ startStroke(e){const b=this.base,shape=b.$('#surface-shape').value,subdivisions=shape==='quarter'?2:1,cell=b.surfaceCell(...b.pos(e),subdivisions);if(cell.some(i=>i<0||i>=b.surfaceGrid*subdivisions))return;this.stroke={id:e.pointerId,from:cell,to:cell,shape,subdivisions,material:Number(b.$('#surface-material').value)};b.cv.setPointerCapture(e.pointerId);b.draw();}
+ moveStroke(e){const b=this.base,s=this.stroke;if(s?.id!==e.pointerId)return false;const cell=b.surfaceCell(...b.pos(e),s.subdivisions).map(i=>Math.max(0,Math.min(b.surfaceGrid*s.subdivisions-1,i)));if(cell[0]!==s.to[0]||cell[1]!==s.to[1]){s.to=cell;b.draw()}return true;}
+ finishStroke(e){const b=this.base,s=this.stroke;if(s?.id!==e.pointerId)return false;this.stroke=null;if(e.type==='pointercancel')b.draw();else b.change(()=>{b.draft.floorSurface=b.paintSurface(b.draft.floorSurface,s.from,s.to,s.shape,s.material)});return true;}
+}

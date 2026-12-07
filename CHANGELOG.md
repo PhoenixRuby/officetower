@@ -1,3 +1,424 @@
+## v6.0.0-preview.5.42.46
+
+- appVersion: 設定連續捲動、圖示鏤空、樓層人物起始位置。
+
+## v6.0.0-preview.5.42.45
+
+- 移除設定重複的滑動監聽，改用既有共用滑動元件，修正開啟設定卡死。更新 appVersion。
+
+## v6.0.0-preview.5.42.44
+
+- 設定分類獨立頁面、地理環境頁籤、統一間距與分段滑動。更新 appVersion。
+
+## v6.0.0-preview.5.42.43
+
+- 移除共用設定的檔案管理及事件綁定；保留目前專案地理環境儲存，首頁不寫入專案。更新 appVersion。
+
+## v6.0.0-preview.5.42.42
+
+- 修正夜空星光分布與亮度；Sample 縮圖快取僅依 JSON，支援 --force-samples。更新 appVersion。
+
+## v6.0.0-preview.5.42.41
+
+- 強化設定按鈕對比；新增地理環境、日月、星光與流星。更新 appVersion。
+
+## v6.0.0-preview.5.42.40
+- 我的 3D 辦公室、共用 Dialog 標題與關閉按鈕、背景道路車流。appVersion 更新。
+
+## v6.0.0-preview.5.42.39
+
+- 範本 2D 預覽依 Light／Dark 主題即時重繪，透明外圍與灰藍配色，保留配置比例及切換動畫。appVersion updated.
+
+## v6.0.0-preview.5.42.38
+
+- 恢復原有 Dialog 80% 背景色與 20% 透視，範本預覽共用，不使用模糊遮蔽背景。appVersion updated.
+
+## v6.0.0-preview.5.42.37
+
+- 共用建立辦公室與範本預覽 Dialog 毛玻璃背景，移除容器預設焦點外框。appVersion updated.
+
+## v6.0.0-preview.5.42.36
+
+- 首頁工作空間圖示按鈕統一 32px，修正舊版靠左對齊規則造成的偏移。appVersion updated.
+
+## v6.0.0-preview.5.42.35
+
+- 首頁工作空間新建及匯入改為標題右側圖示按鈕，保留操作與提示。appVersion updated.
+
+## v6.0.0-preview.5.42.34
+
+- 快速範本清單依內容決定列高、縮圖等比縮放、窄螢幕文字換行及獨立捲動。appVersion updated.
+
+## v6.0.0-preview.5.42.33
+
+- 任意配置樓層刪除、實際樓層名稱、保留實體樓層及危險按鈕配色。appVersion updated.
+
+## v6.0.0-preview.5.42.32
+
+- 共用 Dialog 按鈕 hover、主色、危險操作及選取狀態統一。appVersion updated.
+
+## v6.0.0-preview.5.42.31
+
+- 樓層工具列、照明與冷氣迴路面板統一主色及 hover。appVersion updated.
+
+## v6.0.0-preview.5.42.30
+
+- 配置器工具按鈕統一 hover；出風口改相連單選按鈕。appVersion updated.
+
+## v6.0.0-preview.5.42.29
+
+- 日夜選單統一主色與四種互動狀態，保留毛玻璃。appVersion updated.
+
+## v6.0.0-preview.5.42.28
+
+- 板面已選取項目新增 hover 底色，保留邊框及勾選圖示，支援 Light/Dark。appVersion updated.
+
+## v6.0.0-preview.5.42.27
+
+- 板面選單新增未選取項目的 Light/Dark hover 漸變，保留選取狀態。appVersion updated.
+
+## v6.0.0-preview.5.42.26
+
+- Sample capture explicitly requests PNG; user thumbnails retain WebP. Improved capture diagnostics and PNG signature validation. appVersion updated.
+
+## v6.0.0-preview.5.42.25
+
+- Import comparison, floor thumbnail reuse and last viewed floor. appVersion updated.
+
+## v6.0.0-preview.5.42.23
+
+- appVersion 更新；統一 UI 主色、首頁搜尋白底、3D/2D 預覽切換與固定高度。
+
+## v6.0.0-preview.5.42.22
+
+- appVersion 更新；範本 Hash 全部命中時直接還原快取，不啟動 HTTP Server 或瀏覽器；只渲染變更範本。
+
+## v6.0.0-preview.5.42.21
+
+- appVersion 更新；快速範本獨立捲動、圖示與清單檢視、精簡主題切換。
+
+## v6.0.0-preview.5.42.20
+
+- 範本清單先於縮圖渲染輸出。
+
+## v6.0.0-preview.5.42.19
+
+- appVersion 更新；sample JSON 清單、增量縮圖建置及首頁動態範本。
+- 縮圖失敗保留快取，無快取時顯示預設圖示。
+
+## v6.0.0-preview.5.42.18
+
+- 首頁新建插圖與直接建立入口；5、10、30 席範本與實際平面預覽。會議空間先使用現有隔間，桌椅模組後續開發。
+
+## v6.0.0-preview.5.42.17
+- 首頁樓層列直接開啟指定樓層配置器；其他卡片區域進入大樓外觀。
+- 保留樓層捲動及管理選單，新增整列 hover 與鍵盤焦點。
+
+## v6.0.0-preview.5.42.16
+- 範本卡片移除箭號，使用實際配置縮圖；建立前顯示平面與實際統計。
+- 開發伺服器非 GLB 資源禁止快取；移除 rebuild.bat，保留 CLI --force。
+
+## v6.0.0-preview.5.42.15
+
+- appVersion 更新；桌面工作面板、手機收合選單、空白引導及首頁配色。
+
+## v6.0.0-preview.5.42.14
+
+- 天花板區域卡片、獨立編輯模式、定位控制與透明度軌道。
+
+## P5.42.13
+- 首頁整張卡片可進入，移除標題 hover 底色；樓層捲動區及選單保持獨立。
+
+## v6.0.0-preview.5.42.12
+- appVersion 更新；日夜反射、霧化、椅子金屬與 Bloom 強度連續插值；HDR 主渲染目標啟用 MSAA，木紋高頻取樣淡化。
+
+## v6.0.0-preview.5.42.11
+- appVersion 更新；修正其他樓層光影 scope 未回傳，日夜切換同步更新所有樓層。
+
+## v6.0.0-preview.5.42.10
+- appVersion 更新；首頁重新整理進場、配置器直接載入、Hover、樓層清單獨立捲動、延長線配色。
+
+## v6.0.0-preview.5.42.9
+- appVersion 更新；首頁先判斷啟動目的地，返回時先設定進場動畫再顯示，重新整理不播放離場動畫。
+
+## v6.0.0-preview.5.42.8
+- appVersion 更新；統一主題與日夜模式、清透 Light、首頁進出場與主題漸變、鏡頭連動軌跡球。
+
+## v6.0.0-preview.5.42.7
+- 共用 Theme 事件、設定與樓層 Dialog 玻璃色調、首頁樓層資訊色塊及設定圖示修正。 appVersion 更新。
+
+## v6.0.0-preview.5.42.6
+- Shared sliding choices, restored theme settings and trackball grid, floor information badges and panel contrast. Updated export appVersion.
+
+## v6.0.0-preview.5.42.5
+
+- appVersion 更新；首頁共用設定、主題選擇器、縮圖反差、拖曳毛玻璃及場景 HUD 對比修正。
+
+## v6.0.0-preview.5.42.4
+
+- Theme, floor overlay, import format/appVersion, device settings and lighting updates.
+
+## v6.0.0-preview.5.42.3
+- appVersion: dual-column device workspace, diagram selection, pending rotation, visual laptop port editor.
+
+## v6.0.0-preview.5.42.2
+- appVersion: device workspace settings, two-column list, transparent thumbnail capture, routing adjustments and laptop port configuration.
+
+## v6.0.0-preview.5.42.1
+- 首屏配色、座位放置預覽、SVG 避障接線與取消操作；appVersion 更新。
+
+## v6.0.0-preview.5.42.0
+- appVersion: interim dual-mode workspace and facade day/night blend repair. Device settings and USB models pending.
+
+## v6.0.0-preview.5.41.5
+- appVersion: compact wiring, custom names, surface toggles, visible outlet choices.
+
+## P5.41.4
+- appVersion 6.0.0-preview.5.41.4: selectable wall sockets, shared supply mapping, matching plug colors, switch layout and view toolbar.
+
+## v6.0.0-preview.5.41.3
+
+- appVersion: integrated wall outlet controls, night wiring contrast, compact labels.
+
+## v6.0.0-preview.5.41.2
+- appVersion：接線面板依參考圖重排，桌上桌下、直角接線、獨立與總開關外觀。
+
+## v6.0.0-preview.5.41.1
+- appVersion：視覺化接線、實際電盒插孔、延長線線色。
+
+## v6.0.0-preview.5.41
+- appVersion 更新；六種桌面用品 GLB 化，紙箱保留活動節點；近距離資源接入，簡化資源待通用 LOD 接管。
+
+## v6.0.0-preview.5.40
+- appVersion 更新；預建三種模型 LOD，椅子優先使用預建資源，保留 runtime 備援。
+
+## v6.0.0-preview.5.39
+- 共用 GLB 資源載入、LOD fallback 與選級基礎；appVersion 更新。
+
+## v6.0.0-preview.5.38.5
+- appVersion 更新；三種隔板共用120mm上下留白；凸點依板面厚度定位並更新實例包圍盒；電盒不變。
+
+## v6.0.0-preview.5.38.4
+- appVersion 更新；電盒深度100mm、高度105mm不變、水平頂面；插座及接線同步移動；凸點上下留白160mm、突出深度調整。
+
+## v6.0.0-preview.5.38.3
+- 隔板凸點依板型分布、上下對稱留白、共用微凸斜邊幾何；appVersion 更新。
+
+## v6.0.0-preview.5.38.2
+- 隔板凸點每排短4、長16、背25；上下各兩排、雙面實例化；修正飾條端蓋重疊及桌板前緣。appVersion 更新。
+
+## v6.0.0-preview.5.38.1
+- 桌板拼接縫 1mm、側桌邊緣微縮；下隔板頂面與桌面分離，保留批次渲染。appVersion 更新。
+
+## v6.0.0-preview.5.38
+- GLB 資源及效能規範、建置驗證與 metrics；保留 P5.37 runtime，appVersion 更新。
+
+## v6.0.0-preview.5.37
+- 固定桌體同材質箱形零件採渲染期 InstancedMesh，遠距離省略裝飾點；保留原始物件與透明玻璃。appVersion 更新。
+
+## v6.0.0-preview.5.36.1
+- 保留部署版 chair/model.js，供執行期 LOD 使用。
+
+## v6.0.0-preview.5.36
+- 辦公椅中遠距離共享低多邊形材質批次代理，保留頭枕、座高及原始互動；新增 chairMedium、chairFar、chairSavedMeshes、chairSavedTriangles。appVersion 更新。
+
+## v6.0.0-preview.5.35
+- 遠距離三層櫃單一渲染代理，24/32px 遲滯；近距離及開啟抽屜保留原模型。新增代理與節省 Mesh 診斷。尚未實作遮擋剔除。
+
+## v6.0.0-preview.5.34
+- 通用家具投影 LOD：依相機深度及 zoom 調整，遠距細節門檻 6px、中距 3px；轉場期間其他樓層也更新。靜態外樓層家具群組視錐剔除，保留陰影投射群組，渲染後恢復可見性。新增 culledRoots、culledMeshes、shadowProtected 診斷。appVersion 更新。
+
+## v6.0.0-preview.5.33.2
+- 跨樓層重建保留上一代 coverage 材質及其 Shader Program 引用，待新場景完成轉場並渲染後釋放；不共用已失效材質。新增保留／釋放診斷。完整重建暫保留。appVersion 更新。
+
+## v6.0.0-preview.5.33.1
+- 跨樓層同步後仍啟動外觀／全景轉場；單幀動畫進度最多 120ms，保留 600ms 目標。新增樓層同步、重建原因及轉場幀數診斷。完整重建及資源釋放暫保留，避免引用已釋放材質。 appVersion 更新。
+
+## v6.0.0-preview.5.33
+- 場景衍生 Shader 候選分批提交、日夜 HDR target、實際渲染 Program 增量診斷；轉場採首幀提交後的實際時間，物理 dt 不變。appVersion 更新。
+
+## v6.0.0-preview.5.32
+- 轉場材質閒置分批預熱，新增效能診斷事件及陰影統計；保留原動畫。 appVersion 更新。
+
+## v6.0.0-preview.5.31
+- 修正 Dither Fade GLSL 變數衝突；轉場材質與深度材質跨轉場共用，場景重建前釋放。保留原鏡頭與動畫。appVersion 更新。
+
+## v6.0.0-preview.5.30
+- 四種觀看模式改為單選；重複點擊目標模式不重設鏡頭或中斷轉場；保留演示退出與 resume 操作。appVersion 更新。
+
+## v6.0.0-preview.5.29
+- 建築轉場使用像素覆蓋遮罩，包含自訂 Shader 外牆、木飾條、屋頂及陰影深度材質；保留 P5.28 鏡頭與 600ms。appVersion 更新。
+
+## v6.0.0-preview.5.28
+- 同樓層外觀與全景改由鏡頭控制器插值定位點，避免雙重 reset；跨樓層待同步仍沿用原流程。
+
+## v6.0.0-preview.5.26
+- 初次建模按實際完成的結構、家具、樓層及首次渲染計數；未知工作量採不定進度。固定載入框尺寸，appVersion 更新。
+
+## v6.0.0-preview.5.24
+- 首頁排序改用自適應相連單選元件，依容器寬度切換文字、圖示及更多選項，記住排序偏好。
+- 載入進度維持實際階段觸發的估計百分比；appVersion 隨版本更新。
+
+## v6.0.0-preview.5.23
+- 首頁檔案匯入圖示、單檔拖曳匯入、共用捲軸及彩蛋靜態圖對位。
+
+## v6.0.0-preview.5.21
+- 平面配置左右面板共用細版、半透明藍灰色捲軸及透明軌道。
+
+## v6.0.0-preview.5.20
+- 載入辦公室 Dialog 依參考圖精簡字級與間距；28px 彩色大樓、16px 標題、13px 說明與百分比、8px 青藍圓角進度條。
+
+## v6.0.0-preview.5.19
+- 大樓設定獨立 540px 版型、34px 輸入框與逐列樓層對照；跨樓層設施工具反白、互斥、拖曳預覽及 ESC 取消。
+
+## v6.0.0-preview.5.18
+- 首頁彩蛋先準備 GLB；快速樓層反白；大樓設定移至樓層 Dialog，套用前確認編號對照。
+
+## v6.0.0-preview.5.17
+
+- 樓層卡片字級、複製來源、共用輸入框與焦點；移除重複管理入口；樓層縮圖浮水印與首頁封面樓層標示。
+
+## v6.0.0-preview.5.16
+
+- 配置器左上樓層名稱原地編輯、固定樓層色塊、精簡樓層卡片；恢復管理樓層新增／複製入口；統一色碼、透明度軌道、首頁卡片及選單樣式；逐樓層縮圖快取。
+
+## v6.0.0-preview.5.15
+
+- 恢復首頁 Logo 按需互動；樓層選擇、命名及新增／複製 Dialog 模組化與 RWD。
+
+## v6.0.0-preview.5.14
+- 手機搜尋排序同列、卡片左對齊及右上選單、底部透明版本資訊；選單 Hover 與刪除警示修正；appVersion 更新。
+
+## v6.0.0-preview.5.13
+- 首頁卡片選單：單一白色容器、靠左線條圖示、危險操作分隔、柔和焦點、外部點擊及 ESC 關閉；appVersion 更新。
+
+## v6.0.0-preview.5.12
+- 首頁雙欄共用 1440px 置中容器，白色側欄與暖米色背景區分；保留卡片及手機版排版；appVersion 更新。
+
+## v6.0.0-preview.5.11
+- 首頁立體縮圖：返回首頁時使用現有場景離屏拍攝目前樓層，儲存靜態 WebP；五張大樓圖示以可見 alpha 邊界重新裁切。P5.10 Resize/LOD 報告驗證通過（本次場景較小）。 appVersion 更新。
+
+## v6.0.0-preview.5.10
+- 首頁響應式卡片、搜尋排序、靜態平面縮圖、載入階段進度、圖示裁切、LOD 強制高細節限制及錄製識別；appVersion 更新。
+
+## v6.0.0-preview.5.9
+- Resize 期間暫停場景與 LOD 更新，150ms 靜止後合併尺寸更新；效能錄製事件及 appVersion 統一。
+
+## v6.0.0-preview.5.8
+- 版本 Dialog 圖示、選單寬度與無框樣式；共用場景暫停與延後 resize；地材預覽獨立。appVersion 更新。
+
+## v6.0.0-preview.5.7
+- 白天背景上方藍天漸層；首頁版本資訊獨立雙欄 Dialog、Markdown 渲染及任務矩陣。appVersion 更新。
+
+## v6.0.0-preview.5.6
+- 地材設計器、樓層自訂地材庫、平面與 Shader 地材配色；appVersion 更新。
+- 捲軸及區域標籤調整；瀏覽器驗收待確認。
+
+## v6.0.0-preview.5.4
+- Stable sidebar, palette hex and presets, fold controls, shape icons; ceiling grid opacity separated from watermark.
+- appVersion updated to v6.0.0-preview.5.4.
+
+## v6.0.0-preview.5.3
+
+- appVersion 更新；地材/空間配置改名、配色入口拆分、地材清單、家具點擊放置預覽、板面獨立顯示設定與尺寸/輔助線。瀏覽器驗收待確認。
+
+## v6.0.0-preview.5.2
+
+地面面板排版、平面方向單選、區域圖示、樓地板說明及浮水印。
+
+## v6.0.0-preview.5.1
+
+- 區域畫布點選切換，已選區域可拖曳；修正 structuredClone 接收者綁定錯誤。appVersion 更新。
+
+## v6.0.0-preview.5
+
+- 辦公椅 GLB 幾何與 UV、命名節點、座高/頭枕/腳輪 behavior/state 分離；保留原材質 runtime 適配，新增座位及接近 Anchor，人物坐下尚未實作。appVersion 更新。
+
+## v6.0.0-preview.4.4
+
+- 上隔板白色圓弧端蓋與中央連接柱分離，頂部齊平，接合端內縮；保留玻璃與綠板高度。appVersion 更新。
+
+## v6.0.0-preview.4.3
+
+- 下擋板 T 字接合增加共用中央連接柱及螺絲，三端蓋內縮，分離後恢復。
+
+## v6.0.0-preview.4.2
+
+- 側擋板統一一體式白色圓弧端蓋、頂框與螺絲；共用腳座內縮，移除獨立圓柱。appVersion 更新。
+
+## v6.0.0-preview.4.1
+
+- 相鄰辦公桌共用下隔板與圓弧支撐柱，隱藏重複桌腳；移開恢復。appVersion 更新。
+
+## v6.0.0-preview.4
+
+- 三層櫃 GLB、獨立抽屜 behavior/state；主場景點擊與拖曳事件分流。
+- GLB 內容 Hash URL、HTTP immutable/ETag；appVersion 更新。
+
+## v6.0.0-preview.3
+
+- 直立文件分類架（fileSorter）首次遷移 GLB；保留原尺寸、材質及座位配件操作。
+- appVersion 更新；配置 schema 不變。其他模型仍 Legacy。
+- 建置快取與部署同目錄 GLB；靜態子集載入器共用模板。
+
+## v6.0.0-preview.2
+
+- appVersion 更新；Node HTTP server、BAT、來源 ZIP 不含 site。
+- 靜態 GLB 子集 exporter、顯式依賴 Hash、增量快取；尚無正式模型遷移。
+
+## v6.0.0-preview.1
+
+- appVersion 升級 v6.0.0-preview.1；配置 schema 不變。
+- 主場景、外觀樓層及主人物建立接入 ObjectManager；保留原工廠與互動，尚無 GLB 遷移。
+- 新增模型註冊清單與自動生成 MODEL_STATUS.md；區分架構、來源、互動能力及驗證狀態。
+- 外部模型保留原始素材；Anchor、跨物件互動與骨架適配列入規範，尚未實作。
+
+## Preview 8 fix 63.2.90
+
+- appVersion 63.2.90：原始碼與 site 分離；新增建置、測試、模型與效能規範。既有模型與編輯器執行邏輯維持不變。
+
+## Preview 8 fix 63.2.89
+
+- 地面編輯器註冊與生命週期；地面區域及舊版地磚筆刷操作移入 GroundEditor。保留 appVersion 與配置格式。
+
+## Preview 8 fix 63.2.88
+
+- 天花板編輯器註冊與生命週期；其他面板維持原架構。保留 appVersion 與配置格式。
+
+## Preview 8 fix 63.2.87
+
+- 第一階段編輯器重構：區域、地面、天花板區域、冷氣／照明共用迴路面板。
+- 保留原始 appVersion 匯出格式及配置資料結構。
+
+## Preview 8 fix 63.2.86
+
+- 冷氣迴路、面板、紙條動畫及天花板圖示。
+- 照明面板排列及填滿設定。
+
+## Preview 8 fix 63.2.85
+
+- 天花板元件按鈕移除重複文字符號，圓形出風口更名冷氣口。
+- 冷氣迴路尚未實作。
+
+## Preview 8 fix 63.2.84
+- 27 吋螢幕、底座、桌下插座配置、擋板凸點、座位預覽抽屜互動。
+
+## Preview 8 fix 63.2.83
+
+- 延伸隔板補齊桌面以下白色擋板、立框及外端支撐腳，沿用原隔板尺寸與共用規則。
+
+## Preview 8 fix 63.2.82
+
+- 座位細部新增延伸隔板，預設關閉；相鄰延伸隔板去重及白色連接柱。
+
+## Preview 8 fix 63.2.81
+
+- 辦公桌隔板綠色淨高 29 cm、霧面玻璃淨高 19 cm，白框厚度維持 1.3 cm，側框同步延伸。
+
+## Preview 8 fix 63.2.80
+
+- appVersion 更新；一般版 FBX 腳掌蒙皮權重正規化，腳掌主導頂點強化足骨權重，保留腳踝過渡；Q 版與原生動畫不變。
+
 ## Preview 8 fix 63.2.79
 
 - appVersion 更新；第三人稱左右鍵轉向，鏡頭保持世界角度；Q 版修正皮膚及五官材質，一般版降低反光。
@@ -656,3 +1077,13 @@ Preview 8 Fix 1：桌下固定插座移至桌後踢腳板，插座中心離地 1
 
 ## Preview 8 fix 63.2.41
 - 新增樓層自訂區域、標識及配置器介面調整。
+
+## P5.25
+- Real model preparation counts; indeterminate progress for other stages.
+- Adaptive sort CSS and camera transition; exterior fade and plaza removal require browser validation. Deferred floor synchronization still rebuilds when entering overview after exterior floor change.
+
+
+P5.27：首頁恢復 office-layout 指定專案、記錄各專案樓層；模式轉場改用已渲染畫格累計時間，反向切換延續透明度。Pending Approval；瀏覽器待驗證。
+
+## P5.42.20
+Publish sample manifest before thumbnail rendering; preserve list on render failure.

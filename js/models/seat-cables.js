@@ -5,7 +5,9 @@ export const grommetZ = .065;
 const rearZ = .096;
 const belowDesktopY = .64;
 export const outletY = .10;
-export const outletZ = .043;
+export const outletBoxDepth = .100;
+export const outletBoxFront = .0095 + outletBoxDepth;
+export const outletZ = outletBoxFront + .009;
 export const outletOffsets = [-.036, .036];
 export const outletTurn = Math.PI / 2;
 export const socketX = index => -.105 + index * .06;
@@ -49,11 +51,11 @@ export function seatCables(T, root, spec, box, material, lids) {
     return plug;
   }
 
-  function refresh(parts = spec.parts, state = spec.wiring, layer = 'all') {
-    const wiring = normalizeWiring(state, parts);
+  function refresh(parts = spec.parts, state = spec.wiring, layer = 'all', outletTypes=spec.outletTypes) {
+    const wiring = normalizeWiring(state, parts, outletTypes);
     const devices = new Map(root.children.filter(o => o.userData.movablePart)
       .map(o => [o.userData.movablePart, o]));
-    const key = JSON.stringify([wiring, layer, [...devices].map(([id, o]) =>
+    const key = JSON.stringify([wiring, outletTypes, parts, layer, [...devices].map(([id, o]) =>
       [id, o.position.toArray(), o.rotation.y, o.visible, o.userData.monitorConfig])]);
     if (signature === key) return;
     signature = key;
@@ -67,8 +69,12 @@ export function seatCables(T, root, spec, box, material, lids) {
       return [point(x, .732, grommetZ), point(x, belowDesktopY, grommetZ)];
     };
 
+    const outlets = root.children.find(o=>o.userData.kickplate)?.children.filter(o=>o.isGroup).map(o=>({position:o.position.clone(),slot:o.userData.wallSlot,socket:o.userData.wallSocket}))??[];
+    const usedOutlets=new Set();
     for (const [id, o] of devices) {
       o.traverse(child => {
+        const paint=child.userData.stripPaint;
+        if(paint){const palette=({white:[0xf5f6f7,0xe7ebed],gray:[0x969da3,0xc1c7cc],black:[0x202327,0x353a40]})[parts?.[id]?.wireColor]??[0xf5f6f7,0xe7ebed];child.material=material(palette[paint==='body'?0:1]);}
         const index = child.userData.socketSwitch;
         if (index !== undefined) {
           child.material = material(socketOn(wiring, parts, id, index) ? 0x53b77b : 0xb54b40);
@@ -85,13 +91,15 @@ export function seatCables(T, root, spec, box, material, lids) {
       const a = port(o, -.14, .021, 0);
       const x = hole(a.x);
       const onTop = o.userData.surface === 'top';
-      const wall = point(x + outletOffsets[0], outletY, outletZ);
-      const path = onTop
-        ? [...through(x), point(wall.x, outletY, rearZ)]
-        : [point(a.x, outletY, rearZ), point(wall.x, outletY, rearZ)];
-      if (o.visible || layer === 'under') {
-        lead([a, ...path, point(wall.x, wall.y, wall.z + .018)]);
-        connector(wall, cableColor, [.026, .018, .024], 0, true).rotation.set(Math.PI / 2, 0, outletTurn, 'ZXY');
+      const link=wiring.supply.find(l=>l.strip===id);const wall=outlets.find(p=>p.slot===link?.slot&&p.socket===link?.socket)?.position;
+      if(!wall)continue;
+      usedOutlets.add(wall);
+      const front=wall.z+.055;
+      const path=onTop?[...through(x),point(x,.55,front),point(wall.x,.23,front)]:[point(a.x,.20,front),point(wall.x,.23,front)];
+      if(o.visible||layer==='under'){
+        const color=({white:0xf2f2ee,gray:0x85878a,black:0x242931})[parts[id].wireColor]??0xf2f2ee;
+        lead([a,...path,point(wall.x,wall.y,front),point(wall.x,wall.y,wall.z+.018)],color);
+        connector(wall,color,[.026,.018,.024],0,true).rotation.set(Math.PI/2,0,outletTurn,'ZXY');
       }
     }
 

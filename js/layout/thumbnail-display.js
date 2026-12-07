@@ -1,0 +1,8 @@
+export function floorPreview(layout,level,cover=false){
+ const box=document.createElement('span');box.className='floor-preview'+(cover?' home-preview':'');
+ const image=layout.floorThumbnails?.[level]??(layout.thumbnailLevel===level?layout.thumbnail:null);
+ const img=document.createElement('img');img.alt='樓層預覽';
+ const fallback=()=>{box.classList.add('preview-placeholder');img.src='assets/project-building.png';};
+ if(typeof image==='string'&&/^data:image\/(webp|png);base64,/.test(image)){img.onload=()=>{img.onload=null;try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height),a=d.data,w=c.width,h=c.height;if(a[3]<250)return;const bg=[a[0],a[1],a[2]];if(Math.max(...bg)-Math.min(...bg)>20||Math.min(...bg)<150)return;const seen=new Uint8Array(w*h),q=new Int32Array(w*h);let n=0,k=0;function add(i){if(seen[i])return;seen[i]=1;const j=i*4;if(Math.max(...bg.map((v,t)=>Math.abs(v-a[j+t])))<=5){q[n++]=i;a[j+3]=0}}for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}while(k<n){const i=q[k++],x=i%w;if(x)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w)}if(n){ctx.putImageData(d,0,0);img.src=c.toDataURL('image/png')}}catch(e){console.warn('縮圖背景轉換失敗',e)}};img.src=image;img.onerror=()=>{img.onerror=null;fallback()};}else fallback();box.append(img);
+ if(cover){const badge=document.createElement('span');badge.className='preview-level';badge.textContent=(level+(layout.buildingSettings?.first??1))+'F';box.append(badge);}return box;
+}

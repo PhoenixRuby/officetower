@@ -214,7 +214,8 @@ export function buildingBody(T,cells,night,story=null,railsOnly=false,customRuns
           vec3 warm=mix(vec3(.45,.218,.092),vec3(.134,.069,.028),night);
           vec3 lightWood=mix(vec3(.59,.326,.160),vec3(.226,.116,.052),night);
           float slat=floor((mod(-16.25-face.y,2.48)+.009)/.104);
-          float grain=sin(face.x*5.2+face.y*260.)*.019+sin(face.x*13.-face.y*372.)*.013;
+          float g1=face.x*5.2+face.y*260.,g2=face.x*13.-face.y*372.;
+          float grain=sin(g1)*.019*(1.-smoothstep(.5,3.14,fwidth(g1)))+sin(g2)*.013*(1.-smoothstep(.5,3.14,fwidth(g2)));
           float joints=1.-smoothstep(.002,.009,abs(fract(face.x/2.2+slat*.12)-.5));
           color=mix(warm,lightWood,.57+.33*sin(slat*5.7+floor(-face.y/2.48)*.91));
           color*=1.+grain-joints*.14;

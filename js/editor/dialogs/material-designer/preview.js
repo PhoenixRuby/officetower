@@ -1,0 +1,2 @@
+import {cellColor} from '../../../materials/material-library.js';
+export function preview(canvas,m){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s= Math.min(w,h)/6, xw=s*m.width/Math.max(m.width,m.depth),zh=s*m.depth/Math.max(m.width,m.depth);c.fillStyle=m.joint;c.fillRect(0,0,w,h);for(let z=0;z<h/zh;z++)for(let x=0;x<w/xw;x++){const gap=m.gap/1000*s/(Math.max(m.width,m.depth)/100);c.fillStyle=cellColor(m,x,z);c.fillRect(x*xw+gap/2,z*zh+gap/2,xw-gap,zh-gap);}}

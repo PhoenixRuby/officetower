@@ -1,0 +1,26 @@
+[
+  {
+    "id": "office-005",
+    "name": "5 人｜基礎辦公室",
+    "description": "大門、窗戶與基本座位",
+    "sort": 10,
+    "json": "sample/office-005.json",
+    "image": "sample/office-005.png"
+  },
+  {
+    "id": "office-010",
+    "name": "10 人｜部門辦公室",
+    "description": "玻璃會議空間與公共設備",
+    "sort": 20,
+    "json": "sample/office-010.json",
+    "image": "sample/office-010.png"
+  },
+  {
+    "id": "office-030",
+    "name": "30 人｜完整辦公樓層",
+    "description": "30 席辦公座位與兩間獨立會議空間",
+    "sort": 60,
+    "json": "sample/office-030.json",
+    "image": "sample/office-030.png"
+  }
+]

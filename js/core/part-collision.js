@@ -1,4 +1,4 @@
-import {rollChairCasters} from '../models/chair.js';
+import {rollChairCasters} from '../models/chair/index.js';
 import {covers} from '../layout/floor-grid.js';
 
 // Per-mesh world AABBs preserve the open space under the desktop.

@@ -1,3 +1,4 @@
+import {celestial,sceneDate,geography} from './astronomy.js';
 export const sceneryOptions = ['city','mountains'];
 export const normalizeScenery = value => sceneryOptions.includes(value) ? value : 'city';
 export const cityStreetLevel = -20;
@@ -19,7 +20,7 @@ export function sceneryBackground(T) {
   const material=new T.ShaderMaterial({
     depthTest:false,depthWrite:false,fog:false,
     uniforms:{
-      inverseProjection:{value:new T.Matrix4()},
+      sunDir:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},meteorDir:{value:new T.Vector3()},meteorEnd:{value:new T.Vector3()},effects:{value:new T.Vector3(1,1,1)},meteorAlpha:{value:0},inverseProjection:{value:new T.Matrix4()},
       cameraWorld:{value:new T.Matrix4()},
       context:{value:0},preset:{value:0},night:{value:0},windowLight:{value:0},skyMask:{value:skyMask},strength:{value:.6},cityVisibility:{value:0},
       districtOrigin:{value:new T.Vector2()},blockWidth:{value:52},altitude:{value:0}
@@ -33,7 +34,7 @@ export function sceneryBackground(T) {
     `,
     fragmentShader:`
       varying vec2 screen;
-      uniform mat4 inverseProjection,cameraWorld;
+      uniform mat4 inverseProjection,cameraWorld; uniform vec3 sunDir,moonDir,meteorDir,meteorEnd,effects; uniform float meteorAlpha;
       uniform int preset;
       uniform float context;
       uniform sampler2D skyMask;
@@ -42,6 +43,12 @@ export function sceneryBackground(T) {
       uniform vec2 districtOrigin;
       const float streetLevel=${cityStreetLevel}.0;
       float rand(float x){return fract(sin(x*127.1)*43758.5453);}
+      // Stable two-dimensional hash, independent of camera and large sine arguments.
+      float starHash(vec2 p){
+        vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
       float ridge(float x,float count){
         float idx=floor(x*count), f=fract(x*count);
         return mix(rand(mod(idx,count)),rand(mod(idx+1.,count)),smoothstep(0.,1.,f));
@@ -203,11 +210,32 @@ export function sceneryBackground(T) {
         vec3 direction=normalize(mat3(cameraWorld)*ray.xyz);
         float x=fract(atan(direction.z,direction.x)/6.2831853+.5), y=direction.y;
         float skyNight=texture2D(skyMask,vec2(.5,clamp(screen.y*.5+.5,0.,1.))).r;
-        vec3 sky=mix(vec3(.60,.76,.88),vec3(.012,.045,.135),skyNight);
-        vec3 haze=mix(vec3(.86,.91,.92),vec3(.025,.038,.085),skyNight);
+        vec3 sky=mix(vec3(.095,.35,.72),vec3(.006,.023,.075),skyNight);
+        vec3 haze=mix(vec3(.86,.91,.92),vec3(.014,.024,.055),skyNight);
         vec3 ground=mix(vec3(.82,.85,.85),vec3(.075,.097,.145),skyNight);
-        vec3 color=mix(haze,sky,smoothstep(-.015,.68,y));
-        color=mix(color,ground,smoothstep(.02,.57,-y));
+        float dayGradient=max(smoothstep(-.015,.48,y),smoothstep(.02,.92,screen.y)*.92);
+        vec3 color=mix(haze,sky,mix(dayGradient,smoothstep(-.015,.68,y),skyNight));
+        color=mix(color,ground,smoothstep(.02,.57,-y)*mix(1.-smoothstep(-.1,.85,screen.y),1.,skyNight));
+        if(y>0.){
+          float sd=length(direction-sunDir),md=length(direction-moonDir);
+          float sun=effects.x*step(0.,sunDir.y)*(1.-skyNight);
+          color+=sun*(vec3(1.,.78,.43)*exp(-sd*sd*500.)*.22+vec3(1.,.92,.72)*(1.-smoothstep(.009,.012,sd)));
+          vec3 tangent=direction-moonDir*dot(direction,moonDir);
+          vec3 normal=normalize(moonDir*sqrt(max(0.,1.-dot(tangent,tangent)/.000196))+tangent/.014);
+          float phase=smoothstep(-.05,.05,dot(normal,-sunDir));
+          color+=effects.x*step(0.,moonDir.y)*(1.-smoothstep(.013,.014,md))*phase*mix(.25,.85,skyNight)*vec3(.8,.9,1.);
+          // Equal-area hemisphere: azimuth and sin(elevation). Jitter each cell.
+          vec2 cell=vec2(x*320.,y*64.);
+          vec2 id=floor(cell), uv=fract(cell);
+          float seed=starHash(id);
+          vec2 center=.2+.6*vec2(starHash(id+vec2(17.,31.)),starHash(id+vec2(53.,11.)));
+          float radius=mix(.035,.085,starHash(id+vec2(9.,71.)));
+          float star=step(.91,seed)*(1.-smoothstep(radius*.35,radius,length(uv-center)));
+          float brightness=mix(.16,.72,pow(starHash(id+vec2(81.,19.)),3.));
+          color+=effects.y*skyNight*star*brightness*smoothstep(.035,.35,y);
+          vec3 seg=meteorEnd-meteorDir;float q=clamp(dot(direction-meteorDir,seg)/max(dot(seg,seg),.000001),0.,1.);
+          float streak=1.-smoothstep(.0006,.0025,length(direction-meteorDir-seg*q));color+=effects.z*skyNight*meteorAlpha*streak*q*vec3(.8,.9,1.);
+        }
         if(preset==0){if(context<.5)color=city(color,direction);else {float band=exp(-pow((y-.025)*15.,2.));color=mix(color,vec3(.32,.12,.15),skyNight*band*.42);}}
         else color=mountain(color,x,y);
         gl_FragColor=vec4(color,1.);
@@ -228,8 +256,17 @@ export function sceneryBackground(T) {
       overview?1:exposure;
     material.uniformsNeedUpdate=true;
   };
+  let geo=geography(), lastMinute=-1,lastMode='', next=30,elapsed=0,burst=0,meteor=null;
   return {
     mesh,
+    setGeography(g){geo=geography(g);lastMinute=-1;},
+    tickSky(dt,mode){const u=material.uniforms,now=new Date(),minute=Math.floor(now.getTime()/60000);let changed=false;
+      if(minute!==lastMinute||mode!==lastMode){lastMinute=minute;lastMode=mode;const c=celestial(sceneDate(now,geo,mode),geo);u.sunDir.value.fromArray(c.sun);u.moonDir.value.fromArray(c.moon);changed=true;}
+      const flags=['celestial','stars','meteors'].map(k=>localStorage.getItem('office-sky-'+k)!=='off'?1:0);if(flags.some((v,i)=>v!==u.effects.value.getComponent(i))){u.effects.value.fromArray(flags);changed=true;}
+      if(u.night.value<.5||!flags[2]){if(u.meteorAlpha.value){u.meteorAlpha.value=0;changed=true;}meteor=null;return changed;}
+      elapsed+=dt;if(elapsed>=next&&!meteor){if(Math.random()<.06)burst=20+Math.random()*20;const a=Math.random()*Math.PI*2;meteor={a,y:.25+Math.random()*.55,t:0};next=elapsed+(burst>0?1+Math.random()*2:30+Math.random()*90);}
+      burst=Math.max(0,burst-dt);if(meteor){meteor.t+=dt;const {a,y,t}=meteor;const v=(k)=>new T.Vector3(Math.cos(a+k),y-k*.45,Math.sin(a+k)).normalize();u.meteorDir.value.copy(v(t*.35-.13));u.meteorEnd.value.copy(v(t*.35));u.meteorAlpha.value=Math.sin(Math.PI*Math.min(1,t/1.2));changed=true;if(t>=1.2)meteor=null;}return changed;
+    },
     configure(preset,sky,edges=[],bounds,altitude=0){
       material.uniforms.altitude.value=altitude;
       material.uniforms.preset.value=sceneryOptions.indexOf(normalizeScenery(preset));

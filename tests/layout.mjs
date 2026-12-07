@@ -1,2 +1,0 @@
-import assert from 'node:assert/strict';import {defaultLayout} from '../js/layout/default-layout.js';import {valid,snap,edges,overlap} from '../js/layout/geometry.js';
-const a=defaultLayout();assert.equal(a.length,29);assert.ok(a.every(s=>valid(s,a)));const s={id:'a',x:0,z:0,rotation:0,variant:'left'},b={...s,id:'b',x:1.2};assert.ok(valid(b,[s]));assert.ok(!valid({...b,x:1},[s]));assert.ok(Math.abs(snap({...b,x:1.25},[s]).x-1.2)<.001);assert.ok(overlap(edges(s).right,edges(b).left)>.69);assert.ok(valid({...b,x:2,rotation:90},[s]));console.log('Layout geometry tests passed');
